@@ -1,7 +1,17 @@
+'use client';
+
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { useChatStore } from '@/hooks/use-chat-store';
 
 const Hero = () => {
+  const { setIsOpen, setPrompt } = useChatStore();
+
+  const handleStartConversation = () => {
+    setPrompt("I'd like to start my transformation. Where do we begin?");
+    setIsOpen(true);
+  };
+
   return (
     <section id="home" className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-blue-50/30 overflow-hidden">
       {/* Background effects */}
@@ -36,10 +46,10 @@ const Hero = () => {
         
         {/* Action buttons with improved layout */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
-          <Link href="#contact" className="group inline-flex items-center justify-center bg-blue-950 text-white px-10 py-4 text-lg font-semibold hover:bg-blue-900 transition-all duration-300 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 min-w-[280px]">
+          <button onClick={handleStartConversation} className="group inline-flex items-center justify-center bg-blue-950 text-white px-10 py-4 text-lg font-semibold hover:bg-blue-900 transition-all duration-300 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 min-w-[280px]">
             Start Your Transformation
             <ArrowRight className="ml-3 group-hover:translate-x-1 transition-transform" size={20} />
-          </Link>
+          </button>
           <Link href="#services" className="inline-flex items-center justify-center text-gray-700 px-10 py-4 text-lg font-semibold hover:text-blue-950 transition-colors border-2 border-gray-200 rounded-xl hover:border-blue-200 hover:bg-blue-50/50 min-w-[280px]">
             Explore Solutions
           </Link>
