@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect, type FormEvent } from 'react';
@@ -7,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { User, Send, MessageSquare, X, MessageSquarePlus, Zap, ArrowUp } from 'lucide-react';
+import { Bot, User, Send, MessageSquare, X, MessageSquarePlus, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { aiPoweredChatSupport } from '@/ai/flows/ai-powered-chat-support';
 import { useChatStore } from '@/hooks/use-chat-store';
@@ -20,21 +19,13 @@ type Message = {
 
 const initialMessage: Message = {
     role: 'assistant',
-    content: "Welcome to EvenPath! I'm your AI assistant, ready to help with anything you need. What would you like to explore today?",
+    content: "Hello! I'm here to assist you with any questions about EvenPath's services, processes, or how we can help with your specific needs.",
     suggestedFollowUps: [
         "What services do you offer?",
-        "Tell me about your company vision",
-        "How can I get in touch?"
+        "Tell me about your company",
+        "How can I contact you?"
     ]
 };
-
-const ChatLogo = () => (
-    <div className="relative flex items-center justify-center h-9 w-9 rounded-xl bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-500 shadow-lg">
-        <div className="absolute inset-0 bg-gradient-to-br from-violet-400/20 to-transparent rounded-xl"></div>
-        <Zap className="h-5 w-5 text-white relative z-10" />
-        <div className="absolute inset-0 rounded-xl bg-white/10 backdrop-blur-sm"></div>
-    </div>
-);
 
 export default function ChatWidget() {
   const { 
@@ -72,7 +63,6 @@ export default function ChatWidget() {
     }
   }, [isOpen, prompt, setPrompt]);
 
-
   const handleSendMessage = async (messageContent: string) => {
     if (!messageContent.trim() || isLoading) return;
 
@@ -86,12 +76,12 @@ export default function ChatWidget() {
       const assistantMessage: Message = { 
         role: 'assistant', 
         content: response.response,
-        suggestedFollowUps: response.suggestedFollowUps,
+        suggestedFollowUps: response.suggestedFollowUps
        };
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
       console.error('Chat error:', error);
-      const errorMessage: Message = { role: 'assistant', content: "I'm having trouble connecting right now. Please try again in a moment." };
+      const errorMessage: Message = { role: 'assistant', content: "I'm experiencing connectivity issues. Please try your request again." };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
@@ -121,160 +111,133 @@ export default function ChatWidget() {
 
   return (
     <>
-      <div className="fixed bottom-8 right-8 z-50 flex items-end gap-4">
-        {/* Contextual Question Bubble */}
+      <div className="fixed bottom-6 right-6 z-50 flex items-end gap-3">
+        {/* Contextual Action */}
         <div 
           className={cn(
-            "transition-all duration-500 ease-out transform-gpu",
+            "transition-all duration-300 ease-out",
             activeContextualQuestion && !isOpen 
-              ? "opacity-100 translate-y-0 scale-100" 
-              : "opacity-0 translate-y-4 scale-95 pointer-events-none"
+              ? "opacity-100 translate-y-0" 
+              : "opacity-0 translate-y-2 pointer-events-none"
             )}
         >
-          <div className="relative group">
-            <div className="absolute -inset-1 bg-gradient-to-r from-violet-500 to-indigo-500 rounded-2xl blur-lg opacity-25 group-hover:opacity-40 transition duration-300"></div>
-            <Button
-              variant="outline"
-              className="relative rounded-2xl shadow-xl bg-white/90 backdrop-blur-md hover:bg-white border-0 text-sm h-auto py-4 px-6 group hover:shadow-2xl transition-all duration-300"
-              onClick={handleContextualQuestionClick}
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-violet-50 to-indigo-50 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              <MessageSquarePlus className="mr-3 h-4 w-4 text-violet-600 transition-transform group-hover:scale-110 relative z-10" />
-              <span className="relative z-10 font-medium text-gray-700">{activeContextualQuestion}</span>
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            className="rounded-lg shadow-lg bg-white hover:bg-gray-50 border border-gray-200 text-sm h-auto py-3 px-4 group hover:shadow-xl transition-all duration-200"
+            onClick={handleContextualQuestionClick}
+          >
+            <MessageSquarePlus className="mr-2 h-4 w-4 text-gray-600 group-hover:text-gray-800" />
+            <span className="text-gray-700 font-medium">{activeContextualQuestion}</span>
+          </Button>
         </div>
 
-        {/* Enhanced Chat Toggle Button */}
+        {/* Chat Toggle */}
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
-                <div className="relative">
-                  <div className="absolute -inset-2 bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-500 rounded-full blur-xl opacity-30 animate-pulse"></div>
-                  <Button
-                      className={cn(
-                        "relative h-16 w-16 rounded-full shadow-2xl transition-all duration-300 transform-gpu",
-                        "bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-500",
-                        "hover:scale-110 hover:shadow-violet-500/25",
-                        "text-white border-2 border-white/20",
-                        "before:absolute before:inset-0 before:rounded-full before:bg-white/10 before:backdrop-blur-sm",
-                        isOpen ? "rotate-90" : "animate-pulse"
-                      )}
-                      size="icon"
-                      onClick={() => setIsOpen(!isOpen)}
-                      >
-                      <div className="relative z-10 transition-transform duration-300">
-                        {isOpen ? <X size={28} /> : <MessageSquare size={28}/>}
-                      </div>
-                      <span className="sr-only">Toggle Chat</span>
-                  </Button>
-                </div>
+                <Button
+                    className={cn(
+                      "h-14 w-14 rounded-full shadow-lg transition-all duration-200",
+                      "bg-gray-900 hover:bg-gray-800 text-white",
+                      "hover:shadow-xl hover:scale-105"
+                    )}
+                    size="icon"
+                    onClick={() => setIsOpen(!isOpen)}
+                    >
+                    {isOpen ? <X size={22} /> : <MessageSquare size={22}/>}
+                    <span className="sr-only">Toggle Chat</span>
+                </Button>
             </SheetTrigger>
             
-            <SheetContent className="w-full max-w-md flex flex-col p-0 border-0 shadow-2xl" side="right">
-              {/* Enhanced Header */}
-              <SheetHeader className="p-6 border-b border-gray-100/50 bg-gradient-to-br from-gray-50 via-violet-50/30 to-indigo-50/30">
-                  <SheetTitle className='flex items-center gap-4 text-xl font-bold bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent'>
-                      <ChatLogo /> 
+            <SheetContent className="w-full max-w-md flex flex-col p-0 border-l border-gray-200" side="right">
+              {/* Header */}
+              <SheetHeader className="p-6 border-b border-gray-100 bg-white">
+                  <SheetTitle className='flex items-center gap-3 text-lg font-semibold text-gray-900'>
+                      <div className="h-8 w-8 rounded-lg bg-gray-900 flex items-center justify-center">
+                        <Bot className="h-4 w-4 text-white" />
+                      </div>
                       <div className="flex flex-col items-start">
-                        <span>AI Assistant</span>
-                        <span className="text-xs text-gray-500 font-normal">Always here to help</span>
+                        <span>Support Assistant</span>
+                        <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
                       </div>
                   </SheetTitle>
               </SheetHeader>
               
-              {/* Chat Area */}
-              <div className="flex-1 flex flex-col overflow-hidden bg-gradient-to-b from-gray-50/50 to-white">
+              {/* Chat Messages */}
+              <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
                   <ScrollArea className="flex-1" ref={scrollAreaRef}>
-                  <div className="p-6 space-y-8">
+                  <div className="p-6 space-y-6">
                       {messages.map((message, index) => (
-                      <div key={index} className='group animate-in fade-in-50 slide-in-from-bottom-8 duration-700'>
+                      <div key={index} className='animate-in fade-in-0 slide-in-from-bottom-2 duration-500'>
                           <div
                           className={cn(
-                              'flex items-start gap-4',
+                              'flex items-start gap-3',
                               message.role === 'user' && 'justify-end'
                           )}
                           >
                           {message.role === 'assistant' && (
-                              <div className="relative">
-                                <div className="absolute -inset-1 bg-gradient-to-br from-violet-500 to-indigo-500 rounded-xl blur opacity-20"></div>
-                                <Avatar className="relative h-10 w-10 border-2 border-white shadow-lg">
-                                    <AvatarFallback className='bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-500'>
-                                        <Zap className='h-5 w-5 text-white'/>
-                                    </AvatarFallback>
-                                </Avatar>
-                              </div>
+                              <Avatar className="h-8 w-8 border border-gray-200 bg-white mt-1">
+                                  <AvatarFallback className='bg-gray-900 text-white'>
+                                      <Bot className='h-4 w-4'/>
+                                  </AvatarFallback>
+                              </Avatar>
                           )}
                           
                           <div
                               className={cn(
-                              'relative px-5 py-4 rounded-2xl max-w-xs shadow-lg transition-all duration-300 group-hover:shadow-xl',
+                              'px-4 py-3 rounded-lg max-w-sm leading-relaxed',
                               message.role === 'user'
-                                  ? 'bg-gradient-to-br from-violet-500 to-indigo-500 text-white rounded-br-md shadow-violet-500/25 border border-white/20'
-                                  : 'bg-white text-gray-800 rounded-bl-md border border-gray-100 shadow-gray-200/50'
+                                  ? 'bg-gray-900 text-white rounded-br-sm'
+                                  : 'bg-white text-gray-800 rounded-bl-sm border border-gray-200'
                               )}
                           >
-                              {message.role === 'assistant' && (
-                                <div className="absolute inset-0 bg-gradient-to-br from-violet-50/50 to-indigo-50/50 rounded-2xl rounded-bl-md opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                              )}
-                              <p className="text-sm leading-relaxed font-medium relative z-10">{message.content}</p>
+                              <p className="text-sm">{message.content}</p>
                           </div>
                           
                           {message.role === 'user' && (
-                              <Avatar className="h-10 w-10 border-2 border-gray-200 shadow-lg">
-                                  <AvatarFallback className='bg-gradient-to-br from-gray-100 to-gray-200'>
-                                    <User size={18} className="text-gray-600"/>
+                              <Avatar className="h-8 w-8 border border-gray-200 bg-white mt-1">
+                                  <AvatarFallback className='bg-gray-100'>
+                                    <User size={16} className="text-gray-600"/>
                                   </AvatarFallback>
                               </Avatar>
                           )}
                           </div>
                           
-                          {/* Enhanced Suggested Follow-ups */}
+                          {/* Suggested Actions */}
                           {message.role === 'assistant' && message.suggestedFollowUps && message.suggestedFollowUps.length > 0 && !isLoading && index === messages.length - 1 && (
-                          <div className="flex flex-wrap items-start gap-3 pt-5 pl-14">
-                              {message.suggestedFollowUps.map((q, idx) => (
-                                  <div key={q} className="relative group/btn">
-                                    <div className="absolute -inset-1 bg-gradient-to-r from-violet-400 to-indigo-400 rounded-xl blur opacity-0 group-hover/btn:opacity-30 transition duration-300"></div>
-                                    <Button 
-                                        variant="outline" 
-                                        size="sm" 
-                                        className={cn(
-                                          "relative text-left h-auto py-3 px-4 text-xs font-medium rounded-xl",
-                                          "bg-white/80 backdrop-blur-sm border-gray-200",
-                                          "hover:bg-white hover:shadow-lg hover:border-violet-300",
-                                          "transition-all duration-300 transform hover:scale-105",
-                                          "animate-in fade-in-50 slide-in-from-bottom-4"
-                                        )}
-                                        style={{ animationDelay: `${idx * 100}ms` }}
-                                        onClick={() => handleSuggestedQuestion(q)}
-                                    >
-                                        {q}
-                                    </Button>
-                                  </div>
+                          <div className="flex flex-wrap items-start gap-2 pt-4 pl-11">
+                              {message.suggestedFollowUps.map((q) => (
+                                  <Button 
+                                      key={q}
+                                      variant="outline" 
+                                      size="sm" 
+                                      className="text-left h-auto py-2 px-3 text-xs bg-white hover:bg-gray-50 border-gray-200 text-gray-700 rounded-md transition-colors"
+                                      onClick={() => handleSuggestedQuestion(q)}
+                                  >
+                                      {q}
+                                      <ArrowRight className="ml-1 h-3 w-3" />
+                                  </Button>
                               ))}
                           </div>
                           )}
                       </div>
                       ))}
                       
-                      {/* Enhanced Loading State */}
+                      {/* Loading */}
                       {isLoading && (
-                      <div className="flex items-start gap-4 animate-in fade-in-50">
-                          <div className="relative">
-                            <div className="absolute -inset-1 bg-gradient-to-br from-violet-500 to-indigo-500 rounded-xl blur opacity-20"></div>
-                            <Avatar className="relative h-10 w-10 border-2 border-white shadow-lg">
-                                <AvatarFallback className='bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-500'>
-                                    <Zap className='h-5 w-5 text-white animate-pulse'/>
-                                </AvatarFallback>
-                            </Avatar>
-                          </div>
-                          <div className="bg-white px-5 py-4 rounded-2xl max-w-xs shadow-lg rounded-bl-md border border-gray-100">
-                            <div className="flex items-center gap-2">
+                      <div className="flex items-start gap-3 animate-in fade-in-0">
+                          <Avatar className="h-8 w-8 border border-gray-200 bg-white mt-1">
+                              <AvatarFallback className='bg-gray-900 text-white'>
+                                  <Bot className='h-4 w-4'/>
+                              </AvatarFallback>
+                          </Avatar>
+                          <div className="bg-white px-4 py-3 rounded-lg max-w-xs rounded-bl-sm border border-gray-200">
+                            <div className="flex items-center gap-1">
                               <div className="flex gap-1">
-                                <div className="w-2 h-2 bg-violet-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                                <div className="w-2 h-2 bg-violet-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                                <div className="w-2 h-2 bg-violet-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                                <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-pulse"></div>
+                                <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+                                <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
                               </div>
-                              <span className="text-sm text-gray-500 font-medium">Thinking</span>
+                              <span className="text-xs text-gray-500 ml-2">Typing</span>
                             </div>
                           </div>
                       </div>
@@ -282,44 +245,31 @@ export default function ChatWidget() {
                   </div>
                   </ScrollArea>
                   
-                  {/* Enhanced Input Area */}
-                  <div className="p-6 border-t border-gray-100/50 bg-white/80 backdrop-blur-sm">
-                    <form onSubmit={handleSubmit} className="flex items-center gap-4">
-                      <div className="relative flex-1">
+                  {/* Input */}
+                  <div className="p-4 border-t border-gray-200 bg-white">
+                    <form onSubmit={handleSubmit} className="flex items-center gap-3">
                         <Input
                         ref={inputRef}
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
-                        placeholder="Ask me anything..."
+                        placeholder="Type your message..."
                         autoComplete="off"
-                        className={cn(
-                          "h-12 text-sm rounded-2xl pr-4 pl-5",
-                          "bg-gray-50/80 backdrop-blur-sm border-gray-200",
-                          "focus-visible:ring-2 focus-visible:ring-violet-500/20 focus-visible:border-violet-400",
-                          "placeholder:text-gray-400 font-medium",
-                          "transition-all duration-300"
-                        )}
+                        className="h-10 text-sm rounded-lg border-gray-300 focus-visible:ring-1 focus-visible:ring-gray-900 focus-visible:border-gray-900"
                         disabled={isLoading}
                         />
-                      </div>
-                      <div className="relative">
-                        <div className="absolute -inset-1 bg-gradient-to-r from-violet-500 to-indigo-500 rounded-2xl blur opacity-30"></div>
                         <Button 
                           type="submit"
                           size="icon" 
                           className={cn(
-                            "relative h-12 w-12 rounded-2xl shadow-lg",
-                            "bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-500",
-                            "hover:shadow-xl hover:shadow-violet-500/25 hover:scale-105",
-                            "transition-all duration-300 transform-gpu",
-                            "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                            "h-10 w-10 rounded-lg bg-gray-900 hover:bg-gray-800",
+                            "transition-colors duration-200",
+                            "disabled:opacity-50 disabled:cursor-not-allowed"
                           )}
                           disabled={isLoading || !input.trim()}
                         >
-                          <ArrowUp className="h-5 w-5 text-white" />
+                          <Send className="h-4 w-4 text-white" />
                           <span className="sr-only">Send</span>
                         </Button>
-                      </div>
                     </form>
                   </div>
               </div>
@@ -329,5 +279,3 @@ export default function ChatWidget() {
     </>
   );
 }
-
-    
