@@ -206,7 +206,7 @@ export default function ChatWidget() {
         )}
       >
         <div className="relative group transition-all hover:scale-[1.02] active:scale-100">
-            <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full blur-sm opacity-50 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+            <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full blur-sm opacity-50 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-gradient"></div>
             <button
                 className="relative group flex items-center gap-3 rounded-full bg-white pl-3 pr-4 py-2.5 shadow-lg"
                 onClick={() => handleContextualQuestion(activeContextualQuestion!)}

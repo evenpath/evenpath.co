@@ -73,6 +73,21 @@
   .animate-pulse-deep {
     animation: pulse-deep 2s infinite;
   }
-}
 
-    
+  @keyframes animated-gradient {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  .animate-gradient {
+    background-size: 200% 200%;
+    animation: animated-gradient 3s ease infinite;
+  }
+}
