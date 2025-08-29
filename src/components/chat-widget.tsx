@@ -205,16 +205,19 @@ export default function ChatWidget() {
           activeContextualQuestion && !isOpen ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4 pointer-events-none"
         )}
       >
-        <button
-          className="group flex items-center gap-3 rounded-full bg-white pl-3 pr-4 py-2.5 shadow-lg ring-1 ring-gray-200/50 hover:ring-gray-300 transition-all hover:scale-[1.02] active:scale-100"
-          onClick={() => handleContextualQuestion(activeContextualQuestion!)}
-        >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200 transition-colors">
-                 {getContextualIcon(activeContextualQuestion)}
-            </span>
-          <span className="text-gray-800 font-medium text-sm">{activeContextualQuestion}</span>
-          <ArrowRight className="h-4 w-4 text-gray-500 group-hover:translate-x-0.5 transition-transform" />
-        </button>
+        <div className="relative group transition-all hover:scale-[1.02] active:scale-100">
+            <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full blur-sm opacity-50 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+            <button
+                className="relative group flex items-center gap-3 rounded-full bg-white pl-3 pr-4 py-2.5 shadow-lg"
+                onClick={() => handleContextualQuestion(activeContextualQuestion!)}
+            >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200 transition-colors">
+                    {getContextualIcon(activeContextualQuestion)}
+                </span>
+                <span className="text-gray-800 font-medium text-sm">{activeContextualQuestion}</span>
+                <ArrowRight className="h-4 w-4 text-gray-500 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+        </div>
       </div>
 
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
