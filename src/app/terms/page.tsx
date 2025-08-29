@@ -1,18 +1,7 @@
 
 'use client';
 
-import { Metadata } from 'next';
 import { useEffect, useState } from 'react';
-
-// Note: Metadata is still used for static generation, but the component itself is dynamic.
-export const metadata: Metadata = {
-    title: 'Terms of Service | EvenPath AI',
-    description: 'Terms of Service for EvenPath AI.',
-    robots: {
-        index: true,
-        follow: true,
-    }
-};
 
 export default function TermsPage() {
     const [currentDate, setCurrentDate] = useState('');
