@@ -8,7 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Bot, User, Send, MessageSquare, X, MessageSquarePlus, ArrowRight, Calendar } from 'lucide-react';
+import { Bot, User, Send, MessageSquare, X, ArrowRight, Calendar } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { aiPoweredChatSupport } from '@/ai/flows/ai-powered-chat-support';
 import { useChatStore } from '@/hooks/use-chat-store';
@@ -34,13 +34,24 @@ const initialWelcomeMessage: Message = {
 };
 
 function ChatContent({ onScheduleClick }: { onScheduleClick: () => void }) {
-  const { input, setInput } = useChatStore();
+  const { input, setInput, activeContextualQuestion, setActiveContextualQuestion } = useChatStore();
   const [messages, setMessages] = useState<Message[]>([initialWelcomeMessage]);
   const [isLoading, setIsLoading] = useState(false);
   const [stage, setStage] = useState<ChatStage>('chatting');
   const [userInfo, setUserInfo] = useState({ name: '', email: '' });
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (activeContextualQuestion) {
+        if (activeContextualQuestion.toLowerCase().includes('schedule')) {
+            onScheduleClick();
+        } else {
+            handleSendMessage(activeContextualQuestion);
+        }
+        setActiveContextualQuestion(null);
+    }
+  }, [activeContextualQuestion, setActiveContextualQuestion, onScheduleClick]);
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -148,6 +159,7 @@ function ChatContent({ onScheduleClick }: { onScheduleClick: () => void }) {
       onScheduleClick();
       return;
     }
+    setInput(question);
     handleSendMessage(question);
   };
 
@@ -252,28 +264,27 @@ export default function ChatWidget() {
     prompt,
     setPrompt,
     activeContextualQuestion,
+    setActiveContextualQuestion
   } = useChatStore();
 
   const isMobile = useIsMobile();
   const { setIsOpen: setIsSchedulingOpen } = useSchedulingStore();
-  const [isWidgetOpen, setIsWidgetOpen] = useState(false); // Manages visibility of the widget body
+  const [isWidgetOpen, setIsWidgetOpen] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setIsWidgetOpen(true);
       if (prompt) {
-        // This is a bit tricky now. We need to get the message to the chat content.
-        // For now, let's just open it. The prompt can be handled via state.
+        setActiveContextualQuestion(prompt);
         setPrompt(null);
       }
     } else {
-        // Only close widget body if user explicitly closes it
         setIsWidgetOpen(false);
     }
-  }, [isOpen, prompt, setPrompt]);
+  }, [isOpen, prompt, setPrompt, setActiveContextualQuestion]);
 
   const handleToggleWidget = () => {
-    setIsOpen(!isOpen);
+    setIsOpen(!isWidgetOpen);
   }
 
   const openScheduling = () => {
@@ -281,22 +292,22 @@ export default function ChatWidget() {
     setIsOpen(false);
   }
 
-  const handleContextualQuestion = (question: string) => {
+  const handleContextualQuestion = (question: string | null) => {
+    if (!question) return;
     if (question.toLowerCase().includes('schedule')) {
         openScheduling();
     } else {
         setIsOpen(true);
-        // We need a way to send this question to the chat...
-        // This will be a limitation for now. The chat will just open.
+        setActiveContextualQuestion(question);
     }
   };
 
   const getContextualIcon = (question: string | null) => {
-      if (!question) return <MessageSquarePlus className="h-5 w-5 text-gray-600" />;
+      if (!question) return <Bot className="h-5 w-5 text-gray-600" />;
       if (question.toLowerCase().includes('schedule')) {
         return <Calendar className="h-5 w-5 text-gray-600" />;
       }
-      return <MessageSquarePlus className="h-5 w-5 text-gray-600" />;
+      return <Bot className="h-5 w-5 text-gray-600" />;
   }
 
   if (isMobile) {
@@ -304,13 +315,13 @@ export default function ChatWidget() {
       <>
          <div
             className={cn(
-                "fixed bottom-6 right-6 z-50 transition-all duration-300 ease-out",
-                activeContextualQuestion && !isOpen && !isWidgetOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
+                "fixed bottom-6 right-6 z-50 transition-all duration-300 ease-in-out",
+                activeContextualQuestion && !isWidgetOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
             )}
             >
-            <button
-                className="group flex items-center gap-3 rounded-full bg-white pl-4 pr-5 py-2.5 shadow-md hover:shadow-lg transition-shadow duration-300"
-                onClick={() => handleContextualQuestion(activeContextualQuestion!)}
+             <button
+                onClick={() => handleContextualQuestion(activeContextualQuestion)}
+                className="group flex items-center gap-3 rounded-full bg-white pl-3 pr-4 py-2.5 shadow-lg hover:shadow-xl transition-shadow duration-300 ease-in-out"
             >
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200 transition-colors">
                     {getContextualIcon(activeContextualQuestion)}
@@ -321,7 +332,7 @@ export default function ChatWidget() {
         </div>
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
           <SheetContent className="w-full max-w-md flex flex-col p-0 border-l border-gray-200" side="right">
-            <SheetHeader className="p-6 border-b border-gray-100 bg-white">
+            <SheetHeader className="p-4 border-b bg-white flex flex-row items-center justify-between">
               <SheetTitle className='flex items-center gap-3 text-lg font-semibold text-gray-900'>
                 <div className="h-8 w-8 rounded-lg bg-gray-900 flex items-center justify-center">
                   <Bot className="h-4 w-4 text-white" />
@@ -331,6 +342,11 @@ export default function ChatWidget() {
                   <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
                 </div>
               </SheetTitle>
+                 <SheetClose asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <X className="h-4 w-4" />
+                    </Button>
+                </SheetClose>
             </SheetHeader>
             <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
               <ChatContent onScheduleClick={openScheduling} />
@@ -344,15 +360,15 @@ export default function ChatWidget() {
   // Desktop Floating Widget
   return (
     <>
-         <div
+        <div
             className={cn(
-                "fixed bottom-6 right-6 z-50 transition-all duration-300 ease-out",
+                "fixed bottom-6 right-6 z-50 transition-all duration-300 ease-in-out",
                 activeContextualQuestion && !isWidgetOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
             )}
             >
-            <button
-                className="group flex items-center gap-3 rounded-full bg-white pl-4 pr-5 py-2.5 shadow-md hover:shadow-lg transition-shadow duration-300"
-                onClick={() => handleContextualQuestion(activeContextualQuestion!)}
+             <button
+                onClick={() => handleContextualQuestion(activeContextualQuestion)}
+                className="group flex items-center gap-3 rounded-full bg-white pl-3 pr-4 py-2.5 shadow-lg hover:shadow-xl transition-shadow duration-300 ease-in-out"
             >
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200 transition-colors">
                     {getContextualIcon(activeContextualQuestion)}
@@ -363,7 +379,7 @@ export default function ChatWidget() {
         </div>
 
         <div className="fixed bottom-6 right-6 z-50">
-            <div className={cn("transition-all duration-300 ease-out", isWidgetOpen ? "opacity-100" : "opacity-0 pointer-events-none")}>
+            <div className={cn("transition-all duration-300 ease-out", isWidgetOpen ? "opacity-100" : "opacity-0 pointer-events-none -translate-y-2")}>
                 <Card className="w-[400px] h-[600px] flex flex-col shadow-2xl rounded-2xl overflow-hidden">
                     <CardHeader className="p-4 border-b bg-white flex flex-row items-center justify-between">
                         <CardTitle className='flex items-center gap-3 text-lg font-semibold text-gray-900'>
@@ -398,3 +414,5 @@ export default function ChatWidget() {
     </>
   );
 }
+
+    

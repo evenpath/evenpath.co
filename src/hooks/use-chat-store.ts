@@ -20,5 +20,13 @@ export const useChatStore = create<ChatState>((set) => ({
   prompt: null,
   setPrompt: (prompt) => set({ prompt }),
   activeContextualQuestion: null,
-  setActiveContextualQuestion: (question) => set({ activeContextualQuestion: question }),
+  setActiveContextualQuestion: (question) => set(state => {
+    // Only update if the question is different to prevent loops
+    if (state.activeContextualQuestion === question) {
+        return {};
+    }
+    return { activeContextualQuestion: question };
+  }),
 }));
+
+    
