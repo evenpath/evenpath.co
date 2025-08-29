@@ -1,7 +1,6 @@
-'use client';
-import { Button } from '@/components/ui/button';
 import { ArrowRight, Linkedin, Twitter } from 'lucide-react';
 import Link from 'next/link';
+import { ContactForm } from '../contact-form';
 
 const Cta = () => {
   return (
@@ -16,44 +15,7 @@ const Cta = () => {
           </p>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-32">
-            <form onSubmit={(e) => { e.preventDefault(); alert('Thank you for your inquiry. We will be in touch within 24 hours.'); }} className="space-y-12">
-              <div>
-                <label htmlFor="name" className="block text-sm text-blue-800/50 mb-4 tracking-widest font-light">NAME</label>
-                <input
-                  id="name"
-                  type="text"
-                  className="w-full px-0 py-6 bg-transparent border-0 border-b-2 border-slate-200 text-blue-950 text-xl font-extralight focus:outline-none focus:border-blue-950 transition-colors"
-                />
-              </div>
-              <div>
-                <label htmlFor="email" className="block text-sm text-blue-800/50 mb-4 tracking-widest font-light">EMAIL</label>
-                <input
-                  id="email"
-                  type="email"
-                  className="w-full px-0 py-6 bg-transparent border-0 border-b-2 border-slate-200 text-blue-950 text-xl font-extralight focus:outline-none focus:border-blue-950 transition-colors"
-                />
-              </div>
-              <div>
-                <label htmlFor="company" className="block text-sm text-blue-800/50 mb-4 tracking-widest font-light">COMPANY</label>
-                <input
-                  id="company"
-                  type="text"
-                  className="w-full px-0 py-6 bg-transparent border-0 border-b-2 border-slate-200 text-blue-950 text-xl font-extralight focus:outline-none focus:border-blue-950 transition-colors"
-                />
-              </div>
-              <div>
-                <label htmlFor="message" className="block text-sm text-blue-800/50 mb-4 tracking-widest font-light">MESSAGE</label>
-                <textarea
-                  id="message"
-                  rows={4}
-                  className="w-full px-0 py-6 bg-transparent border-0 border-b-2 border-slate-200 text-blue-950 text-xl font-extralight focus:outline-none focus:border-blue-950 transition-colors resize-none"
-                ></textarea>
-              </div>
-              <Button type="submit" className="group inline-flex items-center bg-blue-950 text-white px-16 py-8 text-xl font-light tracking-wide hover:bg-blue-900 transition-all duration-300">
-                SUBMIT INQUIRY
-                <ArrowRight className="ml-4 group-hover:translate-x-1 transition-transform" size={24} />
-              </Button>
-            </form>
+            <ContactForm />
             
             <div className="lg:pl-16 space-y-16">
               <div>

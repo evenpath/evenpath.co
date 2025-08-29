@@ -8,7 +8,7 @@ const Hero = () => {
         <div className="max-w-7xl">
           <div className="mb-24">
             <h1 className="text-8xl sm:text-9xl lg:text-[12rem] font-extralight mb-8 text-gray-900 leading-[0.85] tracking-tighter">
-              EvenPath
+              Pave Your Path
             </h1>
             <h2 className="text-6xl sm:text-7xl lg:text-8xl font-extralight text-gray-900 leading-[0.9] tracking-tight">
               to Innovation
@@ -20,11 +20,11 @@ const Hero = () => {
               user experiences
             </p>
             <div className="flex flex-col sm:flex-row gap-6 items-start">
-              <Button className="group inline-flex items-center bg-gray-900 text-white px-16 py-8 text-xl font-light tracking-wide hover:bg-gray-800 transition-all duration-300 rounded-none">
+              <Button className="group inline-flex items-center bg-gray-900 text-white px-16 py-8 text-xl font-light tracking-wide hover:bg-gray-800 transition-all duration-300">
                 GET STARTED TODAY
                 <ArrowRight className="ml-4 group-hover:translate-x-1 transition-transform" size={24} />
               </Button>
-              <Button variant="ghost" className="inline-flex items-center text-gray-500 px-16 py-8 text-xl font-light tracking-wide hover:text-gray-900 hover:bg-transparent transition-colors rounded-none">
+              <Button variant="ghost" className="inline-flex items-center text-gray-500 px-16 py-8 text-xl font-light tracking-wide hover:text-gray-900 hover:bg-transparent transition-colors">
                 VIEW CASE STUDIES
               </Button>
             </div>

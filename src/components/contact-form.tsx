@@ -17,8 +17,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { submitInquiry } from '@/app/actions';
-import { Card, CardContent } from '@/components/ui/card';
 import React from 'react';
+import { ArrowRight } from 'lucide-react';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -69,18 +69,16 @@ export function ContactForm() {
   }
 
   return (
-    <Card className="shadow-lg">
-      <CardContent className="p-6">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-12">
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel className="block text-sm text-blue-800/50 mb-4 tracking-widest font-light">NAME</FormLabel>
                   <FormControl>
-                    <Input placeholder="Your Name" {...field} />
+                    <Input placeholder="" {...field} className="w-full px-0 py-6 bg-transparent border-0 border-b-2 border-slate-200 text-blue-950 text-xl font-extralight focus:outline-none focus:border-blue-950 transition-colors rounded-none focus-visible:ring-0 focus-visible:ring-offset-0" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -91,9 +89,9 @@ export function ContactForm() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel className="block text-sm text-blue-800/50 mb-4 tracking-widest font-light">EMAIL</FormLabel>
                   <FormControl>
-                    <Input placeholder="your.email@example.com" {...field} />
+                    <Input placeholder="" {...field} className="w-full px-0 py-6 bg-transparent border-0 border-b-2 border-slate-200 text-blue-950 text-xl font-extralight focus:outline-none focus:border-blue-950 transition-colors rounded-none focus-visible:ring-0 focus-visible:ring-offset-0" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -104,9 +102,9 @@ export function ContactForm() {
               name="company"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Company (Optional)</FormLabel>
+                  <FormLabel className="block text-sm text-blue-800/50 mb-4 tracking-widest font-light">COMPANY</FormLabel>
                   <FormControl>
-                    <Input placeholder="Your Company" {...field} />
+                    <Input placeholder="" {...field} className="w-full px-0 py-6 bg-transparent border-0 border-b-2 border-slate-200 text-blue-950 text-xl font-extralight focus:outline-none focus:border-blue-950 transition-colors rounded-none focus-visible:ring-0 focus-visible:ring-offset-0" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -117,11 +115,12 @@ export function ContactForm() {
               name="message"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Message</FormLabel>
+                  <FormLabel className="block text-sm text-blue-800/50 mb-4 tracking-widest font-light">MESSAGE</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="How can we help you achieve your goals?"
-                      className="resize-none"
+                      placeholder=""
+                      className="w-full px-0 py-6 bg-transparent border-0 border-b-2 border-slate-200 text-blue-950 text-xl font-extralight focus:outline-none focus:border-blue-950 transition-colors resize-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                      rows={4}
                       {...field}
                     />
                   </FormControl>
@@ -129,12 +128,11 @@ export function ContactForm() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? 'Submitting...' : 'Submit Inquiry'}
+            <Button type="submit" className="group inline-flex items-center bg-blue-950 text-white px-16 py-8 text-xl font-light tracking-wide hover:bg-blue-900 transition-all duration-300 rounded-none" disabled={isSubmitting}>
+              {isSubmitting ? 'Submitting...' : 'SUBMIT INQUIRY'}
+              <ArrowRight className="ml-4 group-hover:translate-x-1 transition-transform" size={24} />
             </Button>
           </form>
         </Form>
-      </CardContent>
-    </Card>
   );
 }
