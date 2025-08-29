@@ -17,9 +17,15 @@ const Footer = () => {
     <footer className="py-20 bg-slate-50">
       <div className="max-w-8xl mx-auto px-8 lg:px-12">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center">
-          <div className="text-3xl font-bold tracking-wide text-blue-950 mb-8 lg:mb-0">
-            EvenPath
-          </div>
+        <Link href="/" className="relative mb-8 lg:mb-0">
+            <div className="text-3xl font-bold tracking-wide relative">
+              <span className="text-blue-950">Even</span>
+              <span className="bg-gradient-to-r from-blue-600 via-blue-500 to-emerald-500 bg-clip-text text-transparent animate-pulse">
+                Path
+              </span>
+              <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-blue-600 to-emerald-500 animate-pulse"></div>
+            </div>
+          </Link>
           <div className="flex flex-col lg:flex-row space-y-6 lg:space-y-0 lg:space-x-12">
             <div className="flex space-x-12">
               {navLinks.map((link) => (

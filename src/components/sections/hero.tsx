@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 
 const Hero = () => {
   return (
@@ -35,13 +36,13 @@ const Hero = () => {
         
         {/* Action buttons with improved layout */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
-          <button className="group inline-flex items-center justify-center bg-blue-950 text-white px-10 py-4 text-lg font-semibold hover:bg-blue-900 transition-all duration-300 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 min-w-[280px]">
+          <Link href="#contact" className="group inline-flex items-center justify-center bg-blue-950 text-white px-10 py-4 text-lg font-semibold hover:bg-blue-900 transition-all duration-300 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 min-w-[280px]">
             Start Your Transformation
             <ArrowRight className="ml-3 group-hover:translate-x-1 transition-transform" size={20} />
-          </button>
-          <button className="inline-flex items-center justify-center text-gray-700 px-10 py-4 text-lg font-semibold hover:text-blue-950 transition-colors border-2 border-gray-200 rounded-xl hover:border-blue-200 hover:bg-blue-50/50 min-w-[280px]">
+          </Link>
+          <Link href="#services" className="inline-flex items-center justify-center text-gray-700 px-10 py-4 text-lg font-semibold hover:text-blue-950 transition-colors border-2 border-gray-200 rounded-xl hover:border-blue-200 hover:bg-blue-50/50 min-w-[280px]">
             Explore Solutions
-          </button>
+          </Link>
         </div>
         
         {/* Fun startup tagline */}

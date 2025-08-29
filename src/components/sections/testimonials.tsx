@@ -4,7 +4,7 @@ const Testimonials = () => {
     return (
         <section className="py-32 bg-slate-50">
             <div className="max-w-8xl mx-auto px-8 lg:px-12">
-                <div className="max-w-6xl">
+                <div className="max-w-6xl mx-auto">
                     <div className="text-center">
                         <h2 className="text-4xl sm:text-5xl font-bold text-blue-950 mb-8">Our Vision</h2>
                         <blockquote className="text-2xl sm:text-3xl font-medium text-gray-700 leading-relaxed mb-8">
