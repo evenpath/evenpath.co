@@ -20,7 +20,6 @@ const Header = () => {
         <div className="flex items-center justify-between h-24">
           <Link href="/" className="flex items-center space-x-3">
             <Logo />
-            <span className="font-body text-lg text-gray-600">evenpath.co</span>
           </Link>
           
           <nav className="hidden lg:flex items-center space-x-12">
