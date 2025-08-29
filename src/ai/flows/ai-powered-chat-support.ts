@@ -18,6 +18,7 @@ export type AiPoweredChatSupportInput = z.infer<typeof AiPoweredChatSupportInput
 
 const AiPoweredChatSupportOutputSchema = z.object({
   response: z.string().describe('The response from the AI assistant.'),
+  suggestedFollowUps: z.array(z.string()).describe('A list of 2-3 relevant follow-up questions the user might want to ask. Should be an empty array if no follow-ups are relevant.'),
 });
 export type AiPoweredChatSupportOutput = z.infer<typeof AiPoweredChatSupportOutputSchema>;
 
@@ -39,6 +40,7 @@ Your Mission:
 - Welcome the user and introduce EvenPath.
 - Answer questions about the company, its services (AI Automation and UI/UX), its mission, and its ethical approach.
 - If asked, provide contact information (info@evenpath.co, (123) 456-7890).
+- After providing a response, ALWAYS suggest 2-3 relevant follow-up questions in the 'suggestedFollowUps' field to keep the conversation going. The suggestions should be concise and directly related to the last answer. If there are no logical follow-ups, return an empty array.
 - Keep responses concise, informative, and friendly. Maintain a slightly professional but approachable tone.
 
 Company Vision: "We believe every business deserves access to intelligent automation and beautiful design - not just the Fortune 500s."

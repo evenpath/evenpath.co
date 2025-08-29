@@ -11,27 +11,34 @@ import { Bot, User, Send, MessageSquare, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { aiPoweredChatSupport } from '@/ai/flows/ai-powered-chat-support';
 import Logo from '@/components/logo';
+import { useChatStore } from '@/hooks/use-chat-store';
 
 type Message = {
   role: 'user' | 'assistant';
   content: string;
+  suggestedFollowUps?: string[];
 };
 
 const initialMessage: Message = {
     role: 'assistant',
-    content: "Welcome to EvenPath! I'm an AI assistant. You can ask me about our services, our mission, or how to get in touch. How can I help you today?"
+    content: "Welcome to EvenPath! I'm an AI assistant. You can ask me about our services, our mission, or how to get in touch. How can I help you today?",
+    suggestedFollowUps: [
+        "What services do you offer?",
+        "Tell me about your company vision.",
+        "How can I contact you?",
+    ]
 };
 
-const suggestedQuestions = [
-    "What services do you offer?",
-    "Tell me about your company vision.",
-    "How can I contact you?",
-]
-
 export default function ChatWidget() {
-  const [isOpen, setIsOpen] = useState(false);
+  const { 
+    isOpen, 
+    setIsOpen, 
+    input, 
+    setInput, 
+    prompt, 
+    setPrompt 
+  } = useChatStore();
   const [messages, setMessages] = useState<Message[]>([initialMessage]);
-  const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -49,9 +56,14 @@ export default function ChatWidget() {
 
   useEffect(() => {
     if (isOpen) {
-        inputRef.current?.focus();
+      if (prompt) {
+        handleSendMessage(prompt);
+        setPrompt(null);
+      }
+      inputRef.current?.focus();
     }
-  }, [isOpen]);
+  }, [isOpen, prompt]);
+
 
   const handleSendMessage = async (messageContent: string) => {
     if (!messageContent.trim() || isLoading) return;
@@ -63,7 +75,11 @@ export default function ChatWidget() {
     try {
       const chatHistory = [...messages, userMessage].map(m => ({ role: m.role, content: m.content }));
       const response = await aiPoweredChatSupport({ message: messageContent, chatHistory });
-      const assistantMessage: Message = { role: 'assistant', content: response.response };
+      const assistantMessage: Message = { 
+        role: 'assistant', 
+        content: response.response,
+        suggestedFollowUps: response.suggestedFollowUps,
+       };
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
       console.error('Chat error:', error);
@@ -90,7 +106,7 @@ export default function ChatWidget() {
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
         <SheetTrigger asChild>
             <Button
-                className="fixed bottom-6 right-6 h-16 w-16 rounded-full shadow-lg hover:scale-110 transition-transform duration-300"
+                className="fixed bottom-6 right-6 h-16 w-16 rounded-full shadow-lg hover:scale-110 transition-transform duration-300 z-50"
                 size="icon"
                 >
                 {isOpen ? <X size={28} /> : <MessageSquare size={28}/>}
@@ -105,34 +121,50 @@ export default function ChatWidget() {
           </SheetHeader>
           <div className="flex-1 flex flex-col overflow-hidden">
             <ScrollArea className="flex-1" ref={scrollAreaRef}>
-              <div className="p-6 space-y-6">
+              <div className="p-6 space-y-4">
                 {messages.map((message, index) => (
-                  <div
-                    key={index}
-                    className={cn(
-                      'flex items-start gap-4',
-                      message.role === 'user' && 'justify-end'
-                    )}
-                  >
-                    {message.role === 'assistant' && (
-                      <Avatar className="h-9 w-9 border">
-                        <AvatarFallback><Bot size={18}/></AvatarFallback>
-                      </Avatar>
-                    )}
+                  <div key={index}>
                     <div
                       className={cn(
-                        'p-3 rounded-lg max-w-sm shadow-sm',
-                        message.role === 'user'
-                          ? 'bg-blue-950 text-white'
-                          : 'bg-slate-100'
+                        'flex items-start gap-4',
+                        message.role === 'user' && 'justify-end'
                       )}
                     >
-                      <p className="text-sm leading-relaxed font-body">{message.content}</p>
+                      {message.role === 'assistant' && (
+                        <Avatar className="h-9 w-9 border">
+                          <AvatarFallback><Bot size={18}/></AvatarFallback>
+                        </Avatar>
+                      )}
+                      <div
+                        className={cn(
+                          'p-3 rounded-lg max-w-sm shadow-sm',
+                          message.role === 'user'
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-slate-100'
+                        )}
+                      >
+                        <p className="text-sm leading-relaxed font-body">{message.content}</p>
+                      </div>
+                      {message.role === 'user' && (
+                        <Avatar className="h-9 w-9">
+                          <AvatarFallback><User size={18}/></AvatarFallback>
+                        </Avatar>
+                      )}
                     </div>
-                    {message.role === 'user' && (
-                       <Avatar className="h-9 w-9">
-                         <AvatarFallback><User size={18}/></AvatarFallback>
-                      </Avatar>
+                    {message.role === 'assistant' && message.suggestedFollowUps && message.suggestedFollowUps.length > 0 && !isLoading && index === messages.length - 1 && (
+                      <div className="flex flex-wrap items-start gap-2 pt-4 pl-12">
+                          {message.suggestedFollowUps.map((q) => (
+                              <Button 
+                                  key={q} 
+                                  variant="outline" 
+                                  size="sm" 
+                                  className="text-left h-auto py-2 text-xs"
+                                  onClick={() => handleSuggestedQuestion(q)}
+                              >
+                                  {q}
+                              </Button>
+                          ))}
+                      </div>
                     )}
                   </div>
                 ))}
@@ -145,21 +177,6 @@ export default function ChatWidget() {
                       <p className="text-sm animate-pulse">...</p>
                     </div>
                   </div>
-                )}
-                {messages.length === 1 && !isLoading && (
-                    <div className="flex flex-col items-start gap-2 pt-4">
-                        {suggestedQuestions.map((q) => (
-                            <Button 
-                                key={q} 
-                                variant="outline" 
-                                size="sm" 
-                                className="text-left h-auto py-2"
-                                onClick={() => handleSuggestedQuestion(q)}
-                            >
-                                {q}
-                            </Button>
-                        ))}
-                    </div>
                 )}
               </div>
             </ScrollArea>
