@@ -3,7 +3,7 @@ const Logo = () => (
     <text 
       x="0" 
       y="25" 
-      fontFamily="Space Grotesk, sans-serif" 
+      fontFamily="Poppins, sans-serif" 
       fontSize="30" 
       fontWeight="bold" 
       className="fill-foreground"
