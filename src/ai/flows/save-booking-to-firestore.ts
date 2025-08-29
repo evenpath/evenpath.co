@@ -35,6 +35,12 @@ const saveBookingToFirestoreFlow = ai.defineFlow(
   },
   async (input) => {
     try {
+      console.log('Attempting to save booking to Firestore for:', input.email);
+      if (!db) {
+        console.error('Firestore db instance is not available in saveBookingToFirestoreFlow.');
+        throw new Error('Firestore database is not initialized.');
+      }
+
       const bookingsCollection = db.collection('bookings');
       const docRef = await bookingsCollection.add({
         name: input.name,
@@ -46,11 +52,9 @@ const saveBookingToFirestoreFlow = ai.defineFlow(
 
       console.log('Booking saved to Firestore with ID: ', docRef.id);
       
-      // Here you could add logic to send a confirmation email in a real-world scenario.
-      
       return { success: true, documentId: docRef.id };
     } catch (error) {
-      console.error('Error saving booking to Firestore:', error);
+      console.error('CRITICAL: Error saving booking to Firestore:', error);
       return { success: false };
     }
   }

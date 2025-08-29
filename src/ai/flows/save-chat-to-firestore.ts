@@ -42,6 +42,11 @@ const saveChatToFirestoreFlow = ai.defineFlow(
   },
   async (input) => {
     try {
+      console.log('Attempting to save chat to Firestore for:', input.email);
+       if (!db) {
+        console.error('Firestore db instance is not available in saveChatToFirestoreFlow.');
+        throw new Error('Firestore database is not initialized.');
+      }
       const leadsCollection = db.collection('leads');
       const docRef = await leadsCollection.add({
         name: input.name,
@@ -54,7 +59,7 @@ const saveChatToFirestoreFlow = ai.defineFlow(
       console.log('Chat history saved to Firestore with ID: ', docRef.id);
       return { success: true, documentId: docRef.id };
     } catch (error) {
-      console.error('Error saving chat to Firestore:', error);
+      console.error('CRITICAL: Error saving chat to Firestore:', error);
       // It's important not to throw from a flow unless it's a critical, unrecoverable error.
       // We return a failure state instead.
       return { success: false };
