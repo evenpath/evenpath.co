@@ -28,7 +28,7 @@ const Footer = () => {
             </div>
             <div className="flex space-x-16">
               {legalLinks.map((link) => (
-                <a key={link.href} href={link.href} className="text-sm text-blue-800/50 hover:text-blue-950 transition-colors font-light tracking-widest">{link.label}</a>
+                <a key={`${link.href}-${link.label}`} href={link.href} className="text-sm text-blue-800/50 hover:text-blue-950 transition-colors font-light tracking-widest">{link.label}</a>
               ))}
             </div>
           </div>
