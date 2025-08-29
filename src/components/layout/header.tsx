@@ -1,39 +1,59 @@
+'use client';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import { Menu, X } from 'lucide-react';
 
 const Header = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   const navLinks = [
-    { href: '#about', label: 'About' },
-    { href: '#services', label: 'Services' },
-    { href: '#why-us', label: 'Why EvenPath' },
-    { href: '#contact', label: 'Contact' },
+    { href: '#home', label: 'HOME' },
+    { href: '#about', label: 'ABOUT' },
+    { href: '#services', label: 'SERVICES' },
+    { href: '#contact', label: 'CONTACT' },
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 max-w-screen-2xl items-center">
-        <Link href="/" className="mr-6 flex items-center space-x-2">
-          <span className="font-bold font-headline text-lg text-primary">
-            EvenPath AI
-          </span>
-        </Link>
-        <nav className="hidden flex-1 md:flex items-center space-x-6 text-sm font-medium">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-foreground/60 transition-colors hover:text-foreground/80"
+    <header className="fixed top-0 w-full bg-background/98 backdrop-blur-sm z-50">
+      <div className="max-w-8xl mx-auto px-8 lg:px-12">
+        <div className="flex items-center justify-between h-24">
+          <Link href="/" className="text-4xl font-extralight tracking-wider text-blue-950">
+            EvenPath
+          </Link>
+          
+          <nav className="hidden lg:flex items-center space-x-16">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-sm text-blue-900/70 hover:text-blue-950 transition-colors font-light tracking-wide"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="lg:hidden">
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="text-blue-900/70 hover:text-blue-950"
             >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex flex-1 items-center justify-end space-x-4">
-          <Button asChild>
-            <Link href="#contact">Get Started Today</Link>
-          </Button>
+              {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
+            </button>
+          </div>
         </div>
       </div>
+
+      {isMenuOpen && (
+        <div className="lg:hidden bg-white border-t border-slate-100">
+          <div className="px-8 py-6 space-y-4">
+            {navLinks.map((link) => (
+               <a key={link.href} href={link.href} onClick={() => setIsMenuOpen(false)} className="block text-blue-900/70 hover:text-blue-950 font-light tracking-wide">{link.label}</a>
+            ))}
+          </div>
+        </div>
+      )}
     </header>
   );
 };

@@ -16,6 +16,9 @@ export default {
       },
     },
     extend: {
+      maxWidth: {
+        '8xl': '90rem',
+      },
       fontFamily: {
         body: ['PT Sans', 'sans-serif'],
         headline: ['Space Grotesk', 'sans-serif'],
@@ -54,13 +57,16 @@ export default {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
-        chart: {
-          '1': 'hsl(var(--chart-1))',
-          '2': 'hsl(var(--chart-2))',
-          '3': 'hsl(var(--chart-3))',
-          '4': 'hsl(var(--chart-4))',
-          '5': 'hsl(var(--chart-5))',
-        },
+        'blue-950': 'hsl(220, 83%, 21%)',
+        'blue-900/70': 'hsla(220, 48%, 38%, 0.7)',
+        'blue-800/80': 'hsla(220, 39%, 51%, 0.8)',
+        'blue-800/70': 'hsla(220, 39%, 51%, 0.7)',
+        'blue-800/50': 'hsla(220, 39%, 51%, 0.5)',
+        'slate-50': 'hsl(220, 60%, 97%)',
+        'slate-100': 'hsl(220, 13%, 91%)',
+        'slate-200': 'hsl(220, 13%, 91%)',
+        'slate-300': 'hsl(220, 10%, 84%)'
+
       },
       borderRadius: {
         lg: 'var(--radius)',
