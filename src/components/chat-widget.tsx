@@ -5,7 +5,7 @@ import { useState, useRef, useEffect, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Bot, User, Send, MessageSquare, X, ArrowRight, Calendar } from 'lucide-react';
@@ -310,6 +310,7 @@ export default function ChatWidget() {
       return <Bot className="h-5 w-5 text-gray-600" />;
   }
 
+  // Mobile view uses a Sheet
   if (isMobile) {
     return (
       <>
@@ -378,7 +379,7 @@ export default function ChatWidget() {
             </button>
         </div>
 
-        <div className="fixed bottom-6 right-6 z-50">
+        <div className="fixed top-6 right-6 z-50">
             <div className={cn("transition-all duration-300 ease-out", isWidgetOpen ? "opacity-100" : "opacity-0 pointer-events-none -translate-y-2")}>
                 <Card className="w-[400px] h-[600px] flex flex-col shadow-2xl rounded-2xl overflow-hidden">
                     <CardHeader className="p-4 border-b bg-white flex flex-row items-center justify-between">
@@ -401,7 +402,7 @@ export default function ChatWidget() {
                 </Card>
             </div>
             
-            <div className={cn("absolute bottom-0 right-0 transition-all duration-300 ease-out", !isWidgetOpen ? "opacity-100" : "opacity-0 pointer-events-none")}>
+            <div className={cn("absolute top-0 right-0 transition-all duration-300 ease-out", !isWidgetOpen ? "opacity-100" : "opacity-0 pointer-events-none")}>
                 <Button
                     onClick={handleToggleWidget}
                     className="h-16 w-16 rounded-full bg-gray-900 hover:bg-gray-800 shadow-lg"
@@ -414,5 +415,3 @@ export default function ChatWidget() {
     </>
   );
 }
-
-    
