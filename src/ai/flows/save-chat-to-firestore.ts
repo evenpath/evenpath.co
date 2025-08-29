@@ -14,11 +14,18 @@ import { initializeApp, getApps, cert } from 'firebase-admin/app';
 
 // Initialize Firebase Admin SDK
 if (getApps().length === 0) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
-  initializeApp({
-    credential: serviceAccount ? cert(JSON.parse(serviceAccount)) : undefined,
-    projectId: 'evenpath-ai',
-  });
+  const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (serviceAccountJson) {
+    // Running in a local or CI environment with service account credentials
+    initializeApp({
+      credential: cert(JSON.parse(serviceAccountJson)),
+      projectId: 'evenpath-ai',
+    });
+  } else {
+    // Running in a Firebase environment (e.g., App Hosting, Cloud Functions)
+    // The SDK will automatically discover credentials.
+    initializeApp();
+  }
 }
 
 const db = getFirestore();
