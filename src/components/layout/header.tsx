@@ -2,57 +2,85 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, MessageSquare } from 'lucide-react';
 import Logo from '@/components/logo';
+import { useChatStore } from '@/hooks/use-chat-store';
+import { Button } from '../ui/button';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { setIsOpen } = useChatStore();
 
   const navLinks = [
-    { href: '#home', label: 'HOME' },
-    { href: '#about', label: 'ABOUT' },
-    { href: '#services', label: 'SERVICES' },
+    { href: '/#home', label: 'HOME' },
+    { href: '/#about', label: 'ABOUT' },
+    { href: '/#services', label: 'SERVICES' },
   ];
 
   return (
-    <header className="fixed top-0 w-full bg-white/98 backdrop-blur-sm z-50">
+    <header className="fixed top-0 w-full bg-white/98 backdrop-blur-sm z-40">
       <div className="max-w-8xl mx-auto px-8 lg:px-12">
         <div className="flex items-center justify-between h-24">
-          <Link href="/" className="flex items-center space-x-3" aria-label="EvenPath Home">
-            <Logo />
-          </Link>
-          
-          <nav className="hidden lg:flex items-center space-x-12">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-sm text-gray-600 hover:text-blue-950 transition-colors font-medium tracking-wide"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="lg:hidden">
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-gray-600 hover:text-blue-950"
-              aria-label="Toggle mobile menu"
-              aria-expanded={isMenuOpen}
-            >
-              {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
-            </button>
+          <div className="flex items-center space-x-12">
+            <Link href="/" className="flex items-center space-x-3" aria-label="EvenPath Home">
+              <Logo />
+            </Link>
+            <nav className="hidden lg:flex items-center space-x-12">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-sm text-gray-600 hover:text-blue-950 transition-colors font-medium tracking-wide"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
           </div>
+
+          <div className="flex items-center">
+             <Button
+                onClick={() => setIsOpen(true)}
+                variant="outline"
+                className="hidden lg:flex items-center border-gray-200 hover:bg-gray-100 hover:text-blue-950"
+              >
+                <MessageSquare size={18} className="mr-2"/>
+                Chat with us
+              </Button>
+            <div className="lg:hidden ml-6">
+              <button
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="text-gray-600 hover:text-blue-950"
+                aria-label="Toggle mobile menu"
+                aria-expanded={isMenuOpen}
+              >
+                {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
+              </button>
+            </div>
+          </div>
+
         </div>
       </div>
 
       {isMenuOpen && (
         <div className="lg:hidden bg-white border-t border-slate-100">
-          <div className="px-8 py-6 space-y-4">
-            {navLinks.map((link) => (
-               <a key={link.href} href={link.href} onClick={() => setIsMenuOpen(false)} className="block text-gray-600 hover:text-blue-950 font-medium tracking-wide">{link.label}</a>
-            ))}
+          <div className="px-8 py-6">
+            <div className="space-y-4 mb-6">
+              {navLinks.map((link) => (
+                 <a key={link.href} href={link.href} onClick={() => setIsMenuOpen(false)} className="block text-gray-600 hover:text-blue-950 font-medium tracking-wide">{link.label}</a>
+              ))}
+            </div>
+             <Button
+                onClick={() => {
+                  setIsOpen(true);
+                  setIsMenuOpen(false);
+                }}
+                variant="outline"
+                className="w-full flex items-center border-gray-200 hover:bg-gray-100 hover:text-blue-950"
+              >
+                <MessageSquare size={18} className="mr-2"/>
+                Chat with us
+              </Button>
           </div>
         </div>
       )}

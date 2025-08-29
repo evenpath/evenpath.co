@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect, type FormEvent } from 'react';
@@ -189,156 +190,141 @@ export default function ChatWidget() {
   };
   
   const getContextualIcon = (question: string | null) => {
-      if (!question) return <MessageSquarePlus className="mr-2 h-4 w-4 text-gray-600 group-hover:text-gray-800" />;
+      if (!question) return <MessageSquarePlus className="h-5 w-5 text-gray-600" />;
       if (question.toLowerCase().includes('schedule')) {
-        return <Calendar className="mr-2 h-4 w-4 text-gray-600 group-hover:text-gray-800" />;
+        return <Calendar className="h-5 w-5 text-gray-600" />;
       }
-      return <MessageSquarePlus className="mr-2 h-4 w-4 text-gray-600 group-hover:text-gray-800" />;
+      return <MessageSquarePlus className="h-5 w-5 text-gray-600" />;
   }
 
   return (
     <>
-      <div className="fixed bottom-6 right-6 z-50 flex items-end gap-3">
-        <div
-          className={cn(
-            "transition-all duration-300 ease-out",
-            activeContextualQuestion && !isOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 pointer-events-none"
-          )}
+      <div
+        className={cn(
+          "fixed bottom-6 left-6 z-50 transition-all duration-500 ease-out",
+          activeContextualQuestion && !isOpen ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4 pointer-events-none"
+        )}
+      >
+        <button
+          className="group flex items-center gap-3 rounded-full bg-white pl-3 pr-4 py-2.5 shadow-lg ring-1 ring-gray-200/50 hover:ring-gray-300 transition-all hover:scale-[1.02] active:scale-100"
+          onClick={() => handleContextualQuestion(activeContextualQuestion!)}
         >
-          <Button
-            variant="outline"
-            className="rounded-lg shadow-lg bg-white hover:bg-gray-50 border border-gray-200 text-sm h-auto py-3 px-4 group hover:shadow-xl transition-all duration-200"
-            onClick={() => handleContextualQuestion(activeContextualQuestion!)}
-          >
-            {getContextualIcon(activeContextualQuestion)}
-            <span className="text-gray-700 font-medium">{activeContextualQuestion}</span>
-          </Button>
-        </div>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200 transition-colors">
+                 {getContextualIcon(activeContextualQuestion)}
+            </span>
+          <span className="text-gray-800 font-medium text-sm">{activeContextualQuestion}</span>
+          <ArrowRight className="h-4 w-4 text-gray-500 group-hover:translate-x-0.5 transition-transform" />
+        </button>
+      </div>
 
-        <Sheet open={isOpen} onOpenChange={setIsOpen}>
-          <SheetTrigger asChild>
-            <Button
-              className={cn(
-                "h-14 w-14 rounded-full shadow-lg transition-all duration-200",
-                "bg-gray-900 hover:bg-gray-800 text-white",
-                "hover:shadow-xl hover:scale-105"
-              )}
-              size="icon"
-            >
-              <X className={cn("transition-transform duration-300", isOpen ? "rotate-0 scale-100" : "-rotate-90 scale-0")} size={22} />
-              <MessageSquare className={cn("absolute transition-transform duration-300", isOpen ? "rotate-90 scale-0" : "rotate-0 scale-100")} size={22} />
-              <span className="sr-only">Toggle Chat</span>
-            </Button>
-          </SheetTrigger>
+      <Sheet open={isOpen} onOpenChange={setIsOpen}>
+        <SheetContent className="w-full max-w-md flex flex-col p-0 border-l border-gray-200" side="right">
+          <SheetHeader className="p-6 border-b border-gray-100 bg-white">
+            <SheetTitle className='flex items-center gap-3 text-lg font-semibold text-gray-900'>
+              <div className="h-8 w-8 rounded-lg bg-gray-900 flex items-center justify-center">
+                <Bot className="h-4 w-4 text-white" />
+              </div>
+              <div className="flex flex-col items-start">
+                <span>Support Assistant</span>
+                <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
+              </div>
+            </SheetTitle>
+          </SheetHeader>
 
-          <SheetContent className="w-full max-w-md flex flex-col p-0 border-l border-gray-200" side="right">
-            <SheetHeader className="p-6 border-b border-gray-100 bg-white">
-              <SheetTitle className='flex items-center gap-3 text-lg font-semibold text-gray-900'>
-                <div className="h-8 w-8 rounded-lg bg-gray-900 flex items-center justify-center">
-                  <Bot className="h-4 w-4 text-white" />
-                </div>
-                <div className="flex flex-col items-start">
-                  <span>Support Assistant</span>
-                  <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
-                </div>
-              </SheetTitle>
-            </SheetHeader>
-
-            <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
-              <ScrollArea className="flex-1" ref={scrollAreaRef}>
-                <div className="p-6 space-y-6">
-                  {messages.map((message, index) => (
-                    <div key={index} className='animate-in fade-in-0 slide-in-from-bottom-2 duration-500'>
-                      <div className={cn('flex items-start gap-3', message.role === 'user' && 'justify-end')}>
-                        {message.role === 'assistant' && (
-                          <Avatar className="h-8 w-8 border border-gray-200 bg-white mt-1">
-                            <AvatarFallback className='bg-gray-900 text-white'><Bot className='h-4 w-4' /></AvatarFallback>
-                          </Avatar>
-                        )}
-                        <div className={cn('px-4 py-3 rounded-lg max-w-sm leading-relaxed', message.role === 'user' ? 'bg-gray-900 text-white rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm border border-gray-200')}>
-                          <p className="text-sm">{message.content}</p>
-                        </div>
-                        {message.role === 'user' && (
-                          <Avatar className="h-8 w-8 border border-gray-200 bg-white mt-1">
-                            <AvatarFallback className='bg-gray-100'><User size={16} className="text-gray-600" /></AvatarFallback>
-                          </Avatar>
-                        )}
+          <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
+            <ScrollArea className="flex-1" ref={scrollAreaRef}>
+              <div className="p-6 space-y-6">
+                {messages.map((message, index) => (
+                  <div key={index} className='animate-in fade-in-0 slide-in-from-bottom-2 duration-500'>
+                    <div className={cn('flex items-start gap-3', message.role === 'user' && 'justify-end')}>
+                      {message.role === 'assistant' && (
+                        <Avatar className="h-8 w-8 border border-gray-200 bg-white mt-1">
+                          <AvatarFallback className='bg-gray-900 text-white'><Bot className='h-4 w-4' /></AvatarFallback>
+                        </Avatar>
+                      )}
+                      <div className={cn('px-4 py-3 rounded-lg max-w-sm leading-relaxed', message.role === 'user' ? 'bg-gray-900 text-white rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm border border-gray-200')}>
+                        <p className="text-sm">{message.content}</p>
                       </div>
-                      {message.role === 'assistant' && message.suggestedFollowUps && message.suggestedFollowUps.length > 0 && !isLoading && index === messages.length - 1 && (
-                        <div className="flex flex-wrap items-start gap-2 pt-4 pl-11">
-                          {message.suggestedFollowUps.map((q) => (
-                            <Button key={q} variant="outline" size="sm" className="text-left h-auto py-2 px-3 text-xs bg-white hover:bg-gray-50 border-gray-200 text-gray-700 rounded-md transition-colors" onClick={() => handleSuggestedQuestion(q)}>
-                              {q}
-                              <ArrowRight className="ml-1 h-3 w-3" />
-                            </Button>
-                          ))}
-                        </div>
+                      {message.role === 'user' && (
+                        <Avatar className="h-8 w-8 border border-gray-200 bg-white mt-1">
+                          <AvatarFallback className='bg-gray-100'><User size={16} className="text-gray-600" /></AvatarFallback>
+                        </Avatar>
                       )}
                     </div>
-                  ))}
-                  {isLoading && (
-                    <div className="flex items-start gap-3 animate-in fade-in-0">
-                      <Avatar className="h-8 w-8 border border-gray-200 bg-white mt-1">
-                        <AvatarFallback className='bg-gray-900 text-white'><Bot className='h-4 w-4' /></AvatarFallback>
-                      </Avatar>
-                      <div className="bg-white px-4 py-3 rounded-lg max-w-xs rounded-bl-sm border border-gray-200">
-                        <div className="flex items-center gap-1">
-                          <div className="flex gap-1">
-                            <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-pulse"></div>
-                            <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
-                            <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
-                          </div>
-                          <span className="text-xs text-gray-500 ml-2">Typing</span>
+                    {message.role === 'assistant' && message.suggestedFollowUps && message.suggestedFollowUps.length > 0 && !isLoading && index === messages.length - 1 && (
+                      <div className="flex flex-wrap items-start gap-2 pt-4 pl-11">
+                        {message.suggestedFollowUps.map((q) => (
+                          <Button key={q} variant="outline" size="sm" className="text-left h-auto py-2 px-3 text-xs bg-white hover:bg-gray-50 border-gray-200 text-gray-700 rounded-md transition-colors" onClick={() => handleSuggestedQuestion(q)}>
+                            {q}
+                            <ArrowRight className="ml-1 h-3 w-3" />
+                          </Button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+                {isLoading && (
+                  <div className="flex items-start gap-3 animate-in fade-in-0">
+                    <Avatar className="h-8 w-8 border border-gray-200 bg-white mt-1">
+                      <AvatarFallback className='bg-gray-900 text-white'><Bot className='h-4 w-4' /></AvatarFallback>
+                    </Avatar>
+                    <div className="bg-white px-4 py-3 rounded-lg max-w-xs rounded-bl-sm border border-gray-200">
+                      <div className="flex items-center gap-1">
+                        <div className="flex gap-1">
+                          <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-pulse"></div>
+                          <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+                          <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
                         </div>
+                        <span className="text-xs text-gray-500 ml-2">Typing</span>
                       </div>
                     </div>
-                  )}
-                </div>
-              </ScrollArea>
+                  </div>
+                )}
+              </div>
+            </ScrollArea>
 
-              <div className="bg-white border-t border-gray-200">
-                {stage === 'chatting' && (
-                   <div className="p-4 border-b border-gray-100">
-                     <Button 
-                       variant="outline" 
-                       className="w-full h-auto py-3 bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-800"
-                       onClick={() => setIsSchedulingOpen(true)}
-                     >
-                       <Calendar className="mr-2 h-4 w-4"/>
-                       Schedule a discovery call
-                     </Button>
-                   </div>
-                 )}
+            <div className="bg-white border-t border-gray-200">
+              {stage === 'chatting' && (
+                 <div className="p-4 border-b border-gray-100">
+                   <Button 
+                     variant="outline" 
+                     className="w-full h-auto py-3 bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-800"
+                     onClick={() => setIsSchedulingOpen(true)}
+                   >
+                     <Calendar className="mr-2 h-4 w-4"/>
+                     Schedule a discovery call
+                   </Button>
+                 </div>
+               )}
 
-                <div className="p-4">
-                  <form onSubmit={handleSubmit} className="flex items-center gap-3">
-                    <Input
-                      ref={inputRef}
-                      value={input}
-                      onChange={(e) => setInput(e.target.value)}
-                      placeholder={
-                          stage === 'collectingInfo' 
-                          ? (!userInfo.name ? "Your name..." : "Your email...")
-                          : stage === 'finished'
-                          ? "The chat has ended."
-                          : "Type your message..."
-                      }
-                      autoComplete="off"
-                      className="h-10 text-sm rounded-lg border-gray-300 focus-visible:ring-1 focus-visible:ring-gray-900 focus-visible:border-gray-900"
-                      disabled={isLoading || stage === 'finished'}
-                      type={stage === 'collectingInfo' && userInfo.name ? 'email' : 'text'}
-                    />
-                    <Button type="submit" size="icon" className={cn("h-10 w-10 rounded-lg bg-gray-900 hover:bg-gray-800 transition-colors duration-200", "disabled:opacity-50 disabled:cursor-not-allowed")} disabled={isLoading || !input.trim() || stage === 'finished'}>
-                      <Send className="h-4 w-4 text-white" />
-                      <span className="sr-only">Send</span>
-                    </Button>
-                  </form>
-                </div>
+              <div className="p-4">
+                <form onSubmit={handleSubmit} className="flex items-center gap-3">
+                  <Input
+                    ref={inputRef}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder={
+                        stage === 'collectingInfo' 
+                        ? (!userInfo.name ? "Your name..." : "Your email...")
+                        : stage === 'finished'
+                        ? "The chat has ended."
+                        : "Type your message..."
+                    }
+                    autoComplete="off"
+                    className="h-10 text-sm rounded-lg border-gray-300 focus-visible:ring-1 focus-visible:ring-gray-900 focus-visible:border-gray-900"
+                    disabled={isLoading || stage === 'finished'}
+                    type={stage === 'collectingInfo' && userInfo.name ? 'email' : 'text'}
+                  />
+                  <Button type="submit" size="icon" className={cn("h-10 w-10 rounded-lg bg-gray-900 hover:bg-gray-800 transition-colors duration-200", "disabled:opacity-50 disabled:cursor-not-allowed")} disabled={isLoading || !input.trim() || stage === 'finished'}>
+                    <Send className="h-4 w-4 text-white" />
+                    <span className="sr-only">Send</span>
+                  </Button>
+                </form>
               </div>
             </div>
-          </SheetContent>
-        </Sheet>
-      </div>
+          </div>
+        </SheetContent>
+      </Sheet>
     </>
   );
 }
