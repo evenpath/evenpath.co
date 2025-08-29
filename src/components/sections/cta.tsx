@@ -23,22 +23,11 @@ const Cta = () => {
             <div className="lg:pl-12 space-y-12">
               <div>
                 <h3 className="text-sm text-gray-500 mb-3 tracking-wider font-semibold">EMAIL</h3>
-                <p className="text-xl text-blue-950 font-semibold">info@evenpath.co</p>
+                <p className="text-xl text-blue-950 font-semibold">core@evenpath.co</p>
               </div>
               <div>
                 <h3 className="text-sm text-gray-500 mb-3 tracking-wider font-semibold">PHONE</h3>
-                <p className="text-xl text-blue-950 font-semibold">(123) 456-7890</p>
-              </div>
-              <div>
-                <h3 className="text-sm text-gray-500 mb-4 tracking-wider font-semibold">FOLLOW</h3>
-                <div className="flex space-x-6">
-                  <Link href="#" className="text-gray-400 hover:text-blue-950 transition-colors">
-                    <Linkedin size={24} />
-                  </Link>
-                  <Link href="#" className="text-gray-400 hover:text-blue-950 transition-colors">
-                    <Twitter size={24} />
-                  </Link>
-                </div>
+                <p className="text-xl text-blue-950 font-semibold">(+91) 8300063993</p>
               </div>
             </div>
           </div>
