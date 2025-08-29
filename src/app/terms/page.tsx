@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
     return (
-        <main className="py-32 bg-white">
-            <div className="max-w-4xl mx-auto px-8 lg:px-12 pt-16">
+        <main className="bg-white">
+            <div className="max-w-4xl mx-auto px-8 lg:px-12 pt-48 pb-32">
                 <div className="space-y-12 text-gray-700 font-body">
                     <h1 className="text-4xl font-bold text-blue-950 font-headline mb-4">Terms of Service</h1>
                     <p className="text-sm text-gray-500">Last Updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
