@@ -296,29 +296,44 @@ export default function ChatWidget() {
                 </div>
               </ScrollArea>
 
-              <div className="p-4 border-t border-gray-200 bg-white">
-                <form onSubmit={handleSubmit} className="flex items-center gap-3">
-                  <Input
-                    ref={inputRef}
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder={
-                        stage === 'collectingInfo' 
-                        ? (!userInfo.name ? "Your name..." : "Your email...")
-                        : stage === 'finished'
-                        ? "The chat has ended."
-                        : "Type your message..."
-                    }
-                    autoComplete="off"
-                    className="h-10 text-sm rounded-lg border-gray-300 focus-visible:ring-1 focus-visible:ring-gray-900 focus-visible:border-gray-900"
-                    disabled={isLoading || stage === 'finished'}
-                    type={stage === 'collectingInfo' && userInfo.name ? 'email' : 'text'}
-                  />
-                  <Button type="submit" size="icon" className={cn("h-10 w-10 rounded-lg bg-gray-900 hover:bg-gray-800 transition-colors duration-200", "disabled:opacity-50 disabled:cursor-not-allowed")} disabled={isLoading || !input.trim() || stage === 'finished'}>
-                    <Send className="h-4 w-4 text-white" />
-                    <span className="sr-only">Send</span>
-                  </Button>
-                </form>
+              <div className="bg-white border-t border-gray-200">
+                {stage === 'chatting' && (
+                   <div className="p-4 border-b border-gray-100">
+                     <Button 
+                       variant="outline" 
+                       className="w-full h-auto py-3 bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-800"
+                       onClick={() => setIsSchedulingOpen(true)}
+                     >
+                       <Calendar className="mr-2 h-4 w-4"/>
+                       Schedule a discovery call
+                     </Button>
+                   </div>
+                 )}
+
+                <div className="p-4">
+                  <form onSubmit={handleSubmit} className="flex items-center gap-3">
+                    <Input
+                      ref={inputRef}
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      placeholder={
+                          stage === 'collectingInfo' 
+                          ? (!userInfo.name ? "Your name..." : "Your email...")
+                          : stage === 'finished'
+                          ? "The chat has ended."
+                          : "Type your message..."
+                      }
+                      autoComplete="off"
+                      className="h-10 text-sm rounded-lg border-gray-300 focus-visible:ring-1 focus-visible:ring-gray-900 focus-visible:border-gray-900"
+                      disabled={isLoading || stage === 'finished'}
+                      type={stage === 'collectingInfo' && userInfo.name ? 'email' : 'text'}
+                    />
+                    <Button type="submit" size="icon" className={cn("h-10 w-10 rounded-lg bg-gray-900 hover:bg-gray-800 transition-colors duration-200", "disabled:opacity-50 disabled:cursor-not-allowed")} disabled={isLoading || !input.trim() || stage === 'finished'}>
+                      <Send className="h-4 w-4 text-white" />
+                      <span className="sr-only">Send</span>
+                    </Button>
+                  </form>
+                </div>
               </div>
             </div>
           </SheetContent>
