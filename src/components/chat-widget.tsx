@@ -205,10 +205,9 @@ export default function ChatWidget() {
           activeContextualQuestion && !isOpen ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4 pointer-events-none"
         )}
       >
-        <div className="relative group transition-all hover:scale-[1.02] active:scale-100">
-            <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full blur-sm opacity-50 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-gradient"></div>
+        <div className="relative group transition-all">
             <button
-                className="relative group flex items-center gap-3 rounded-full bg-white pl-3 pr-4 py-2.5 shadow-lg"
+                className="relative group flex items-center gap-3 rounded-full bg-white pl-3 pr-4 py-2.5 shadow-lg hover:shadow-xl transition-shadow duration-300 animate-pulse-deep"
                 onClick={() => handleContextualQuestion(activeContextualQuestion!)}
             >
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200 transition-colors">
@@ -331,3 +330,5 @@ export default function ChatWidget() {
     </>
   );
 }
+
+    
