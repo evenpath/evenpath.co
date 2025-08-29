@@ -1,5 +1,4 @@
-
-'useclient';
+'use client';
 
 import { useChatStore } from '@/hooks/use-chat-store';
 import { Button } from './ui/button';
