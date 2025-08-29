@@ -43,12 +43,13 @@ export default function ChatWidget() {
 
     const userMessage: Message = { role: 'user', content: input };
     setMessages((prev) => [...prev, userMessage]);
+    const currentInput = input;
     setInput('');
     setIsLoading(true);
 
     try {
       const chatHistory = messages.map(m => ({ role: m.role, content: m.content }));
-      const response = await aiPoweredChatSupport({ message: input, chatHistory });
+      const response = await aiPoweredChatSupport({ message: currentInput, chatHistory });
       const assistantMessage: Message = { role: 'assistant', content: response.response };
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {

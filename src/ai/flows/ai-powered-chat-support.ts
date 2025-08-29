@@ -32,9 +32,11 @@ const prompt = ai.definePrompt({
   prompt: `You are an AI-powered chat support agent for EvenPath AI, a company that specializes in AI-first strategies that drive efficiency and growth. You should respond to user messages in a helpful and informative way. Be friendly and concise.
 
 Chat History:
+{{#if chatHistory}}
 {{#each chatHistory}}
   {{this.role}}: {{this.content}}
 {{/each}}
+{{/if}}
 
 User Message: {{message}}`,
 });
