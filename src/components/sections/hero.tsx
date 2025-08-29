@@ -1,34 +1,26 @@
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 const Hero = () => {
   return (
-    <section id="home" className="pt-40 pb-48 bg-white">
-      <div className="max-w-8xl mx-auto px-8 lg:px-12">
-        <div className="max-w-7xl">
-          <div className="mb-24">
-            <h1 className="text-8xl sm:text-9xl lg:text-[12rem] font-extralight mb-8 text-gray-900 leading-[0.85] tracking-tighter">
-              EvenPath AI
-            </h1>
-          </div>
-          <div className="max-w-4xl">
-            <p className="text-3xl sm:text-4xl mb-20 text-gray-500 leading-[1.3] font-extralight tracking-wide">
-              AI-powered solutions that streamline your business and elevate user experiences
-            </p>
-            <div className="flex flex-col sm:flex-row gap-6 items-start">
-              <Button asChild className="group inline-flex items-center bg-gray-900 text-white px-16 py-8 text-xl font-light tracking-wide hover:bg-gray-800 transition-all duration-300">
-                <Link href="#contact">
-                  GET STARTED TODAY
-                  <ArrowRight className="ml-4 group-hover:translate-x-1 transition-transform" size={24} />
-                </Link>
-              </Button>
-              <Button variant="ghost" className="inline-flex items-center text-gray-500 px-16 py-8 text-xl font-light tracking-wide hover:text-gray-900 hover:bg-transparent transition-colors">
-                VIEW CASE STUDIES
-              </Button>
-            </div>
-          </div>
-        </div>
+    <section id="home" className="py-40 md:py-56 bg-white text-center">
+      <div className="max-w-4xl mx-auto px-4">
+        <h1 className="text-5xl md:text-7xl font-bold mb-6 text-gray-900 tracking-tight">
+          Understand{' '}
+          <span className="bg-gradient-to-r from-blue-500 to-green-400 bg-clip-text text-transparent">
+            Anything
+          </span>
+        </h1>
+        <p className="text-lg md:text-xl mb-12 text-gray-600 max-w-2xl mx-auto">
+          Your research and thinking partner, grounded in the information you
+          trust, built with the latest Gemini models.
+        </p>
+        <Button
+          asChild
+          className="bg-black text-white rounded-full px-8 py-6 text-lg hover:bg-gray-800 transition-colors"
+        >
+          <Link href="#contact">Try NotebookLM</Link>
+        </Button>
       </div>
     </section>
   );
