@@ -21,11 +21,12 @@ const Header = () => {
     <header className="fixed top-0 w-full bg-white/98 backdrop-blur-sm z-40">
       <div className="max-w-8xl mx-auto px-8 lg:px-12">
         <div className="flex items-center justify-between h-24">
-          <div className="flex items-center space-x-12">
+          {/* Desktop Logo & Nav */}
+          <div className="hidden lg:flex items-center space-x-12">
             <Link href="/" className="flex items-center space-x-3" aria-label="EvenPath Home">
               <Logo />
             </Link>
-            <nav className="hidden lg:flex items-center space-x-12">
+            <nav className="flex items-center space-x-12">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -38,6 +39,22 @@ const Header = () => {
             </nav>
           </div>
 
+          {/* Mobile Burger & Logo */}
+          <div className="flex items-center lg:hidden">
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="text-gray-600 hover:text-blue-950 mr-4"
+              aria-label="Toggle mobile menu"
+              aria-expanded={isMenuOpen}
+            >
+              {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
+            </button>
+            <Link href="/" className="flex items-center" aria-label="EvenPath Home">
+              <Logo />
+            </Link>
+          </div>
+
+          {/* Chat buttons for both desktop and mobile */}
           <div className="flex items-center">
              <Button
                 onClick={() => setIsOpen(true)}
@@ -47,21 +64,21 @@ const Header = () => {
                 <MessageSquare size={18} className="mr-2"/>
                 Chat with us
               </Button>
-            <div className="lg:hidden ml-6">
-              <button
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="text-gray-600 hover:text-blue-950"
-                aria-label="Toggle mobile menu"
-                aria-expanded={isMenuOpen}
+               <Button
+                onClick={() => setIsOpen(true)}
+                variant="ghost"
+                size="icon"
+                className="lg:hidden text-gray-600 hover:text-blue-950 hover:bg-gray-100"
               >
-                {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
-              </button>
-            </div>
+                <MessageSquare size={24}/>
+                <span className="sr-only">Chat with us</span>
+              </Button>
           </div>
 
         </div>
       </div>
 
+      {/* Mobile Menu Panel */}
       {isMenuOpen && (
         <div className="lg:hidden bg-white border-t border-slate-100">
           <div className="px-8 py-6">
@@ -70,17 +87,6 @@ const Header = () => {
                  <a key={link.href} href={link.href} onClick={() => setIsMenuOpen(false)} className="block text-gray-600 hover:text-blue-950 font-medium tracking-wide">{link.label}</a>
               ))}
             </div>
-             <Button
-                onClick={() => {
-                  setIsOpen(true);
-                  setIsMenuOpen(false);
-                }}
-                variant="outline"
-                className="w-full flex items-center border-gray-200 hover:bg-gray-100 hover:text-blue-950"
-              >
-                <MessageSquare size={18} className="mr-2"/>
-                Chat with us
-              </Button>
           </div>
         </div>
       )}
