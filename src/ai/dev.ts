@@ -3,3 +3,4 @@ config();
 
 import '@/ai/flows/personalized-ui-prototypes.ts';
 import '@/ai/flows/ai-powered-chat-support.ts';
+import '@/ai/flows/lead-qualification.ts';

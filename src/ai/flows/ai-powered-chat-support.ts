@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { qualifyLead } from './lead-qualification';
 
 const AiPoweredChatSupportInputSchema = z.object({
   message: z.string().describe('The message from the user.'),
@@ -23,7 +24,25 @@ const AiPoweredChatSupportOutputSchema = z.object({
 export type AiPoweredChatSupportOutput = z.infer<typeof AiPoweredChatSupportOutputSchema>;
 
 export async function aiPoweredChatSupport(input: AiPoweredChatSupportInput): Promise<AiPoweredChatSupportOutput> {
-  return aiPoweredChatSupportFlow(input);
+  const result = await aiPoweredChatSupportFlow(input);
+
+  // After getting the response, check if the conversation qualifies as a lead.
+  if (input.chatHistory && input.chatHistory.length > 2) { // Check after a few exchanges
+    try {
+      const leadInfo = await qualifyLead({ chatHistory: input.chatHistory });
+      if (leadInfo.isPotentialLead) {
+        console.log('--- Qualified Lead Detected ---');
+        console.log('Reason:', leadInfo.summary);
+        console.log('Chat History:', JSON.stringify(input.chatHistory, null, 2));
+        console.log('-----------------------------');
+        // Here you would save the lead to a database like Firestore
+      }
+    } catch (error) {
+      console.error("Error qualifying lead:", error);
+    }
+  }
+
+  return result;
 }
 
 const prompt = ai.definePrompt({
