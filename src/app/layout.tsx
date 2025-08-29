@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
+import Header from '@/components/layout/header';
+import Footer from '@/components/layout/footer';
+import ChatWidget from '@/components/chat-widget';
 
 export const metadata: Metadata = {
   title: 'EvenPath AI: AI-First Consulting',
@@ -30,10 +33,13 @@ export default function RootLayout({
       </head>
       <body
         className={cn(
-          'min-h-screen bg-white text-gray-900 font-body antialiased'
+          'min-h-screen bg-background text-foreground font-body antialiased'
         )}
       >
+        <Header />
         {children}
+        <Footer />
+        <ChatWidget />
         <Toaster />
       </body>
     </html>
