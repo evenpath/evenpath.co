@@ -9,11 +9,8 @@ const Hero = () => {
         <div className="max-w-7xl">
           <div className="mb-24">
             <h1 className="text-8xl sm:text-9xl lg:text-[12rem] font-extralight mb-8 text-gray-900 leading-[0.85] tracking-tighter">
-              Pave Your Path
+              EvenPath AI
             </h1>
-            <h2 className="text-6xl sm:text-7xl lg:text-8xl font-extralight text-gray-900 leading-[0.9] tracking-tight">
-              to Innovation
-            </h2>
           </div>
           <div className="max-w-4xl">
             <p className="text-3xl sm:text-4xl mb-20 text-gray-500 leading-[1.3] font-extralight tracking-wide">
