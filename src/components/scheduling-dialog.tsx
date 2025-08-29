@@ -12,57 +12,106 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useSchedulingStore } from '@/hooks/use-scheduling-store';
 import { useToast } from '@/hooks/use-toast';
-import { Clock, ArrowRight } from 'lucide-react';
+import { Clock, ArrowRight, User, Mail, PartyPopper } from 'lucide-react';
 import { add, format } from 'date-fns';
+import { saveBookingToFirestore } from '@/ai/flows/save-booking-to-firestore';
+
+type Step = 'schedule' | 'details' | 'confirmed';
 
 export default function SchedulingDialog() {
   const { isOpen, setIsOpen } = useSchedulingStore();
+  const [step, setStep] = useState<Step>('schedule');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [userInfo, setUserInfo] = useState({ name: '', email: '' });
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
+  const resetState = () => {
+    setStep('schedule');
+    setSelectedDate(new Date());
+    setSelectedTime(null);
+    setUserInfo({ name: '', email: '' });
+    setIsLoading(false);
+  };
+  
+  const handleOpenChange = (open: boolean) => {
+    setIsOpen(open);
+    if (!open) {
+      // Delay reset to allow closing animation to finish
+      setTimeout(resetState, 300);
+    }
+  }
+
   const handleDateSelect = (date: Date | undefined) => {
-    // Prevent selecting past dates
     if (date && date < new Date()) {
       return;
     }
     setSelectedDate(date);
-    setSelectedTime(null); // Reset time when date changes
+    setSelectedTime(null);
   };
 
   const handleTimeSelect = (time: string) => {
     setSelectedTime(time);
   };
 
-  const handleBooking = () => {
+  const handleNextStep = () => {
     if (!selectedDate || !selectedTime) {
       toast({
         variant: 'destructive',
         title: 'Incomplete Selection',
-        description: 'Please select both a date and a time to book.',
+        description: 'Please select both a date and a time.',
       });
       return;
     }
-    
-    const bookingDateTime = format(add(selectedDate, { hours: parseInt(selectedTime.split(':')[0]), minutes: parseInt(selectedTime.split(':')[1]) }), "MMMM do, yyyy 'at' h:mm a");
+    setStep('details');
+  };
 
-    toast({
-      title: 'Booking Confirmed!',
-      description: `Your consultation is scheduled for ${bookingDateTime}. We'll send a confirmation email shortly.`,
-    });
+  const handleBooking = async () => {
+    if (!userInfo.name || !userInfo.email) {
+       toast({
+        variant: 'destructive',
+        title: 'Incomplete Information',
+        description: 'Please enter your name and email.',
+      });
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const bookingDateTime = add(selectedDate!, { hours: parseInt(selectedTime!.split(':')[0]), minutes: parseInt(selectedTime!.split(':')[1]) });
+      
+      const result = await saveBookingToFirestore({
+        name: userInfo.name,
+        email: userInfo.email,
+        bookingDateTime: bookingDateTime.toISOString(),
+      });
 
-    // Reset and close
-    setIsOpen(false);
-    setSelectedDate(new Date());
-    setSelectedTime(null);
+      if (result.success) {
+        setStep('confirmed');
+      } else {
+        throw new Error('Failed to save booking.');
+      }
+
+    } catch (error) {
+      console.error('Booking error:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Uh oh! Something went wrong.',
+        description: 'There was a problem saving your booking. Please try again.',
+      });
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   const generateTimeSlots = () => {
     const slots = [];
     for (let i = 9; i <= 17; i++) {
-        if (i !== 12) { // Skip lunch hour
+        if (i !== 12) {
             slots.push(`${i}:00`);
             slots.push(`${i}:30`);
         }
@@ -70,58 +119,115 @@ export default function SchedulingDialog() {
     return slots;
   };
   const timeSlots = generateTimeSlots();
+  
+  const getBookingDateTimeFormatted = () => {
+    if (!selectedDate || !selectedTime) return '';
+    const bookingDateTime = add(selectedDate, { hours: parseInt(selectedTime.split(':')[0]), minutes: parseInt(selectedTime.split(':')[1]) });
+    return format(bookingDateTime, "MMMM do, yyyy 'at' h:mm a");
+  };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[800px] p-0">
-        <div className="grid grid-cols-1 md:grid-cols-2">
-            <div className="p-8">
-                <DialogHeader>
-                    <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">Schedule a Consultation</DialogTitle>
-                    <DialogDescription className="text-gray-600">
-                        Select a date and time that works best for you.
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="py-8 flex justify-center">
-                    <Calendar
-                        mode="single"
-                        selected={selectedDate}
-                        onSelect={handleDateSelect}
-                        disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() - 1)) || date.getDay() === 0 || date.getDay() === 6} // Disable past dates, weekends
-                        className="rounded-md"
-                    />
+        {step === 'schedule' && (
+            <div className="grid grid-cols-1 md:grid-cols-2">
+                <div className="p-8">
+                    <DialogHeader>
+                        <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">Schedule a Consultation</DialogTitle>
+                        <DialogDescription className="text-gray-600">
+                            Select a date and time that works best for you.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="py-8 flex justify-center">
+                        <Calendar
+                            mode="single"
+                            selected={selectedDate}
+                            onSelect={handleDateSelect}
+                            disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() - 1)) || date.getDay() === 0 || date.getDay() === 6}
+                            className="rounded-md"
+                        />
+                    </div>
+                </div>
+                <div className="p-8 bg-gray-50 border-l border-gray-200 flex flex-col">
+                    <h3 className="font-semibold text-lg mb-4 text-gray-800">Available Times</h3>
+                    {selectedDate ? (
+                        <div className="flex-1 grid grid-cols-2 gap-3 overflow-y-auto pr-2">
+                        {timeSlots.map((time) => (
+                            <Button
+                            key={time}
+                            variant={selectedTime === time ? 'default' : 'outline'}
+                            className="w-full justify-center items-center gap-2"
+                            onClick={() => handleTimeSelect(time)}
+                            >
+                            <Clock size={14} />
+                            {format(add(new Date(), { hours: parseInt(time.split(':')[0]), minutes: parseInt(time.split(':')[1]) }), "h:mm a")}
+                            </Button>
+                        ))}
+                        </div>
+                    ) : (
+                        <div className="flex-1 flex items-center justify-center text-gray-500">
+                            Please select a date first.
+                        </div>
+                    )}
+                    <DialogFooter className="mt-6 pt-6 border-t border-gray-200">
+                        <Button onClick={() => handleOpenChange(false)} variant="ghost">Cancel</Button>
+                        <Button onClick={handleNextStep} disabled={!selectedDate || !selectedTime} className="bg-gray-900 hover:bg-gray-800 text-white group">
+                            Next
+                            <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                        </Button>
+                    </DialogFooter>
                 </div>
             </div>
-            <div className="p-8 bg-gray-50 border-l border-gray-200 flex flex-col">
-                <h3 className="font-semibold text-lg mb-4 text-gray-800">Available Times</h3>
-                {selectedDate ? (
-                    <div className="flex-1 grid grid-cols-2 gap-3 overflow-y-auto pr-2">
-                    {timeSlots.map((time) => (
-                        <Button
-                        key={time}
-                        variant={selectedTime === time ? 'default' : 'outline'}
-                        className="w-full justify-center items-center gap-2"
-                        onClick={() => handleTimeSelect(time)}
-                        >
-                        <Clock size={14} />
-                        {format(add(new Date(), { hours: parseInt(time.split(':')[0]), minutes: parseInt(time.split(':')[1]) }), "h:mm a")}
-                        </Button>
-                    ))}
+        )}
+        {step === 'details' && (
+            <div className="p-8">
+                <DialogHeader>
+                    <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">Your Information</DialogTitle>
+                    <DialogDescription className="text-gray-600">
+                        Please provide your details to confirm the booking for <span className="font-semibold text-gray-800">{getBookingDateTimeFormatted()}</span>.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="py-8 space-y-6">
+                    <div className="space-y-2">
+                        <Label htmlFor="name">
+                            <User className="inline-block mr-2 h-4 w-4" /> Name
+                        </Label>
+                        <Input id="name" placeholder="John Doe" value={userInfo.name} onChange={(e) => setUserInfo({...userInfo, name: e.target.value})} />
                     </div>
-                ) : (
-                    <div className="flex-1 flex items-center justify-center text-gray-500">
-                        Please select a date first.
+                    <div className="space-y-2">
+                        <Label htmlFor="email">
+                            <Mail className="inline-block mr-2 h-4 w-4" /> Email
+                        </Label>
+                        <Input id="email" type="email" placeholder="john.doe@example.com" value={userInfo.email} onChange={(e) => setUserInfo({...userInfo, email: e.target.value})} />
                     </div>
-                )}
+                </div>
                 <DialogFooter className="mt-6 pt-6 border-t border-gray-200">
-                    <Button onClick={() => setIsOpen(false)} variant="ghost">Cancel</Button>
-                    <Button onClick={handleBooking} disabled={!selectedDate || !selectedTime} className="bg-gray-900 hover:bg-gray-800 text-white group">
-                        Confirm Booking
-                        <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                    <Button onClick={() => setStep('schedule')} variant="ghost">Back</Button>
+                    <Button onClick={handleBooking} disabled={isLoading} className="bg-gray-900 hover:bg-gray-800 text-white group">
+                        {isLoading ? 'Booking...' : 'Confirm Booking'}
+                        {!isLoading && <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />}
                     </Button>
                 </DialogFooter>
             </div>
-        </div>
+        )}
+        {step === 'confirmed' && (
+             <div className="p-12 text-center flex flex-col items-center">
+                <DialogHeader>
+                    <div className="mx-auto w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4">
+                        <PartyPopper className="h-8 w-8 text-green-600" />
+                    </div>
+                    <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">Booking Confirmed!</DialogTitle>
+                    <DialogDescription className="text-gray-600 max-w-sm mx-auto">
+                        Your consultation for <span className="font-semibold text-gray-800">{getBookingDateTimeFormatted()}</span> is scheduled. We've sent a confirmation to <span className="font-semibold text-gray-800">{userInfo.email}</span>.
+                    </DialogDescription>
+                </DialogHeader>
+                <DialogFooter className="mt-8 sm:justify-center">
+                    <Button onClick={() => handleOpenChange(false)} className="bg-gray-900 hover:bg-gray-800 text-white">
+                        Done
+                    </Button>
+                </DialogFooter>
+            </div>
+        )}
       </DialogContent>
     </Dialog>
   );
