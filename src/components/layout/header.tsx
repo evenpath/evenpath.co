@@ -15,7 +15,7 @@ const Header = () => {
   ];
 
   return (
-    <header className="fixed top-0 w-full bg-background/98 backdrop-blur-sm z-50">
+    <header className="fixed top-0 w-full bg-white/98 backdrop-blur-sm z-50">
       <div className="max-w-8xl mx-auto px-8 lg:px-12">
         <div className="flex items-center justify-between h-24">
           <Link href="/" className="text-4xl font-extralight tracking-wider text-blue-950">
