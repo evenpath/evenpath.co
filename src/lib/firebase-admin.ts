@@ -1,21 +1,6 @@
-
 // src/lib/firebase-admin.ts
 import { initializeApp, getApps, cert, App } from 'firebase-admin/app';
 import { getFirestore, Firestore } from 'firebase-admin/firestore';
-
-// Define the service account structure for type safety.
-interface ServiceAccount {
-  type: string;
-  project_id: string;
-  private_key_id: string;
-  private_key: string;
-  client_email: string;
-  client_id: string;
-  auth_uri: string;
-  token_uri: string;
-  auth_provider_x509_cert_url: string;
-  client_x509_cert_url: string;
-}
 
 let db: Firestore | null = null;
 
@@ -29,23 +14,30 @@ export function getDb(): Firestore {
   }
 
   if (getApps().length === 0) {
+    console.log('No Firebase app initialized yet. Initializing...');
     const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT;
     
     if (serviceAccountJson) {
       try {
-        const serviceAccount: ServiceAccount = JSON.parse(serviceAccountJson);
-        console.log('Initializing Firebase Admin with service account...');
+        // The environment variable might be a string that needs parsing,
+        // or it might be an object if the environment handles it automatically.
+        const serviceAccount = typeof serviceAccountJson === 'string'
+            ? JSON.parse(serviceAccountJson)
+            : serviceAccountJson;
+
+        console.log('Initializing Firebase Admin with provided service account...');
         initializeApp({
           credential: cert(serviceAccount),
         });
          console.log('Firebase Admin SDK initialized successfully with service account.');
       } catch (error: any) {
-        console.error('CRITICAL: Failed to parse or use FIREBASE_SERVICE_ACCOUNT. Ensure it is a valid JSON string. Error:', error.message);
-        // Do not proceed if local configuration is faulty.
-        throw new Error('Invalid Firebase service account credentials provided.');
+        console.error('CRITICAL: Failed to parse or use FIREBASE_SERVICE_ACCOUNT. Ensure it is a valid JSON string. Error:', error);
+        // Throw an error to make it clear that the configuration is faulty.
+        throw new Error('Invalid Firebase service account credentials provided. Please check your .env.local file.');
       }
     } else {
-      console.log('No service account found. Initializing with default application credentials for production environment.');
+      // This is for the production environment on Firebase App Hosting
+      console.log('No service account found in environment variables. Initializing with default application credentials for production.');
       initializeApp();
       console.log('Firebase Admin SDK initialized successfully with default credentials.');
     }
@@ -53,7 +45,7 @@ export function getDb(): Firestore {
     console.log('Firebase app already initialized.');
   }
 
-  // Get the Firestore instance from the (now-initialized) app.
+  // Get the Firestore instance from the (now-initialized) app and cache it.
   db = getFirestore();
   console.log('Firestore instance obtained and cached.');
   return db;
