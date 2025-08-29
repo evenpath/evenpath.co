@@ -1,26 +1,29 @@
 const About = () => {
   return (
-    <section id="about" className="py-48 bg-white">
+    <section id="about" className="py-32 bg-white">
       <div className="max-w-8xl mx-auto px-8 lg:px-12">
         <div className="max-w-6xl">
-          <h2 className="text-7xl sm:text-8xl font-extralight mb-20 text-blue-950 leading-[0.9] tracking-tight">
-            Welcome to<br />EvenPath
+          <h2 className="text-6xl sm:text-7xl font-bold mb-16 text-blue-950 leading-tight tracking-tight">
+            Welcome to<br />
+            <span className="bg-gradient-to-r from-blue-600 via-blue-500 to-emerald-500 bg-clip-text text-transparent">
+              EvenPath
+            </span>
           </h2>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-24">
-            <div className="space-y-12 text-2xl leading-relaxed font-extralight text-blue-800/80">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
+            <div className="space-y-8 text-xl leading-relaxed font-medium text-gray-700">
               <p>
-                Your partner in navigating the digital landscape with intelligence and precision. Founded on the principle that technology should simplify, not complicate.
+                We're a fresh AI consulting startup with big dreams and even bigger ambitions. Founded on the belief that technology should make life easier, not more complicated.
               </p>
               <p>
-                We specialize in AI-first strategies that drive efficiency and growth for organizations ready to lead their industries.
+                Our team comes from diverse backgrounds in tech, design, and business - all united by one mission: helping businesses thrive with smart automation and killer user experiences.
               </p>
             </div>
-            <div className="space-y-12 text-2xl leading-relaxed font-extralight text-blue-800/80">
+            <div className="space-y-8 text-xl leading-relaxed font-medium text-gray-700">
               <p>
-                Our team of AI experts, designers, and consultants brings years of experience from top tech firms, ensuring every project is tailored to your unique needs.
+                Sure, we're new, but that means we're hungry, agile, and ready to move fast. We bring fresh perspectives and cutting-edge solutions without the bureaucracy of big consulting firms.
               </p>
               <p>
-                Whether you&apos;re a startup scaling up or an enterprise optimizing operations, EvenPath smooths the way forward.
+                Whether you're a scrappy startup like us or an established company ready to innovate, we're here to smooth out those bumps in your digital journey.
               </p>
             </div>
           </div>

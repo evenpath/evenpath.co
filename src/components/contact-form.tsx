@@ -70,15 +70,15 @@ export function ContactForm() {
 
   return (
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-12">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="block text-sm text-blue-800/50 mb-4 tracking-widest font-light">NAME</FormLabel>
+                  <FormLabel className="block text-sm text-gray-500 mb-3 tracking-wider font-semibold">NAME</FormLabel>
                   <FormControl>
-                    <Input placeholder="" {...field} className="w-full px-0 py-6 bg-transparent border-0 border-b-2 border-slate-200 text-blue-950 text-xl font-extralight focus:outline-none focus:border-blue-950 transition-colors rounded-none focus-visible:ring-0 focus-visible:ring-offset-0" />
+                    <Input placeholder="" {...field} className="w-full px-0 py-4 bg-transparent border-0 border-b-2 border-gray-200 text-blue-950 text-lg font-medium focus:outline-none focus:border-blue-950 transition-colors rounded-none focus-visible:ring-0 focus-visible:ring-offset-0" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -89,9 +89,9 @@ export function ContactForm() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="block text-sm text-blue-800/50 mb-4 tracking-widest font-light">EMAIL</FormLabel>
+                  <FormLabel className="block text-sm text-gray-500 mb-3 tracking-wider font-semibold">EMAIL</FormLabel>
                   <FormControl>
-                    <Input placeholder="" {...field} className="w-full px-0 py-6 bg-transparent border-0 border-b-2 border-slate-200 text-blue-950 text-xl font-extralight focus:outline-none focus:border-blue-950 transition-colors rounded-none focus-visible:ring-0 focus-visible:ring-offset-0" />
+                    <Input placeholder="" {...field} className="w-full px-0 py-4 bg-transparent border-0 border-b-2 border-gray-200 text-blue-950 text-lg font-medium focus:outline-none focus:border-blue-950 transition-colors rounded-none focus-visible:ring-0 focus-visible:ring-offset-0" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -102,9 +102,9 @@ export function ContactForm() {
               name="company"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="block text-sm text-blue-800/50 mb-4 tracking-widest font-light">COMPANY</FormLabel>
+                  <FormLabel className="block text-sm text-gray-500 mb-3 tracking-wider font-semibold">COMPANY</FormLabel>
                   <FormControl>
-                    <Input placeholder="" {...field} className="w-full px-0 py-6 bg-transparent border-0 border-b-2 border-slate-200 text-blue-950 text-xl font-extralight focus:outline-none focus:border-blue-950 transition-colors rounded-none focus-visible:ring-0 focus-visible:ring-offset-0" />
+                    <Input placeholder="" {...field} className="w-full px-0 py-4 bg-transparent border-0 border-b-2 border-gray-200 text-blue-950 text-lg font-medium focus:outline-none focus:border-blue-950 transition-colors rounded-none focus-visible:ring-0 focus-visible:ring-offset-0" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -115,11 +115,11 @@ export function ContactForm() {
               name="message"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="block text-sm text-blue-800/50 mb-4 tracking-widest font-light">MESSAGE</FormLabel>
+                  <FormLabel className="block text-sm text-gray-500 mb-3 tracking-wider font-semibold">MESSAGE</FormLabel>
                   <FormControl>
                     <Textarea
                       placeholder=""
-                      className="w-full px-0 py-6 bg-transparent border-0 border-b-2 border-slate-200 text-blue-950 text-xl font-extralight focus:outline-none focus:border-blue-950 transition-colors resize-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                      className="w-full px-0 py-4 bg-transparent border-0 border-b-2 border-gray-200 text-blue-950 text-lg font-medium focus:outline-none focus:border-blue-950 transition-colors resize-none focus-visible:ring-0 focus-visible:ring-offset-0"
                       rows={4}
                       {...field}
                     />
@@ -128,9 +128,9 @@ export function ContactForm() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="group inline-flex items-center bg-blue-950 text-white px-16 py-8 text-xl font-light tracking-wide hover:bg-blue-900 transition-all duration-300 rounded-none" disabled={isSubmitting}>
-              {isSubmitting ? 'Submitting...' : 'SUBMIT INQUIRY'}
-              <ArrowRight className="ml-4 group-hover:translate-x-1 transition-transform" size={24} />
+            <Button type="submit" className="group mt-8 inline-flex items-center bg-blue-950 text-white px-12 py-6 text-lg font-semibold tracking-wide hover:bg-blue-900 transition-all duration-300 rounded-lg" disabled={isSubmitting}>
+              {isSubmitting ? 'Submitting...' : 'Submit Inquiry'}
+              <ArrowRight className="ml-3 group-hover:translate-x-1 transition-transform" size={20} />
             </Button>
           </form>
         </Form>

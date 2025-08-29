@@ -32,36 +32,34 @@ const Services = () => {
   ];
 
   return (
-    <section id="services" className="py-48 bg-slate-50">
+    <section id="services" className="py-32 bg-slate-50">
       <div className="max-w-8xl mx-auto px-8 lg:px-12">
-        <div className="mb-32">
-          <h2 className="text-6xl sm:text-7xl font-extralight mb-12 text-blue-950 leading-[0.9] tracking-tight max-w-5xl">
-            Comprehensive solutions at the intersection of AI and design
+        <div className="mb-24">
+          <h2 className="text-5xl sm:text-6xl font-bold mb-8 text-blue-950 leading-tight tracking-tight max-w-5xl">
+            Comprehensive solutions at the intersection of 
+            <span className="bg-gradient-to-r from-blue-600 via-blue-500 to-emerald-500 bg-clip-text text-transparent"> AI and design</span>
           </h2>
-          <p className="text-2xl text-blue-800/70 font-extralight max-w-4xl leading-relaxed">
+          <p className="text-xl text-gray-600 font-medium max-w-4xl leading-relaxed">
             Transform your business with our integrated approach to artificial intelligence and user experience
           </p>
         </div>
 
-        <div className="mb-48">
-          <div className="border-t border-slate-200 pt-16">
-            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between mb-16">
-              <div className="flex items-center mb-8 lg:mb-0">
-                <div className="w-2 h-2 bg-blue-950 rounded-full mr-6"></div>
-                <h3 className="text-4xl font-extralight text-blue-950 tracking-tight">AI-Powered Automation Solutions</h3>
-              </div>
-              <Cpu className="text-blue-800/50" size={48} />
+        <div className="mb-32">
+          <div className="border-t border-slate-200 pt-12">
+            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between mb-12">
+              <h3 className="text-3xl font-bold text-blue-950 tracking-tight mb-6 lg:mb-0">AI-Powered Automation Solutions</h3>
+              <Cpu className="text-gray-400" size={36} />
             </div>
-            <div className="max-w-5xl mb-16">
-              <p className="text-2xl text-blue-800/80 font-extralight leading-relaxed">
+            <div className="max-w-5xl mb-12">
+              <p className="text-xl text-gray-600 font-medium leading-relaxed">
                 Harness the power of artificial intelligence to automate repetitive tasks, predict outcomes, and optimize workflows across your entire organization
               </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
               {aiServices.map((service, index) => (
-                <div key={index} className="space-y-6">
-                  <h4 className="text-xl font-light text-blue-950 tracking-wide">{service.title}</h4>
-                  <p className="text-blue-800/70 font-extralight leading-relaxed">{service.description}</p>
+                <div key={index} className="space-y-4">
+                  <h4 className="text-lg font-semibold text-blue-950 tracking-wide">{service.title}</h4>
+                  <p className="text-gray-600 font-medium leading-relaxed">{service.description}</p>
                 </div>
               ))}
             </div>
@@ -69,24 +67,21 @@ const Services = () => {
         </div>
 
         <div>
-          <div className="border-t border-slate-200 pt-16">
-            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between mb-16">
-              <div className="flex items-center mb-8 lg:mb-0">
-                <div className="w-2 h-2 bg-blue-950 rounded-full mr-6"></div>
-                <h3 className="text-4xl font-extralight text-blue-950 tracking-tight">UI/UX Consulting</h3>
-              </div>
-              <Layers className="text-blue-800/50" size={48} />
+          <div className="border-t border-slate-200 pt-12">
+            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between mb-12">
+              <h3 className="text-3xl font-bold text-blue-950 tracking-tight mb-6 lg:mb-0">UI/UX Consulting</h3>
+              <Layers className="text-gray-400" size={36} />
             </div>
-            <div className="max-w-5xl mb-16">
-              <p className="text-2xl text-blue-800/80 font-extralight leading-relaxed">
+            <div className="max-w-5xl mb-12">
+              <p className="text-xl text-gray-600 font-medium leading-relaxed">
                 Create intuitive, user-centered designs that delight and convert. Our AI-enhanced approach ensures designs are not just beautiful but intelligently optimized
               </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
               {uxServices.map((service, index) => (
-                <div key={index} className="space-y-6">
-                  <h4 className="text-xl font-light text-blue-950 tracking-wide">{service.title}</h4>
-                  <p className="text-blue-800/70 font-extralight leading-relaxed">{service.description}</p>
+                <div key={index} className="space-y-4">
+                  <h4 className="text-lg font-semibold text-blue-950 tracking-wide">{service.title}</h4>
+                  <p className="text-gray-600 font-medium leading-relaxed">{service.description}</p>
                 </div>
               ))}
             </div>
