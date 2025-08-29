@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Bot, User, Send, MessageSquare, X, MessageSquarePlus, Sparkles } from 'lucide-react';
+import { User, Send, MessageSquare, X, MessageSquarePlus, Zap, ArrowUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { aiPoweredChatSupport } from '@/ai/flows/ai-powered-chat-support';
 import { useChatStore } from '@/hooks/use-chat-store';
@@ -20,20 +20,21 @@ type Message = {
 
 const initialMessage: Message = {
     role: 'assistant',
-    content: "Welcome to EvenPath! I'm an AI assistant. You can ask me about our services, our mission, or how to get in touch. How can I help you today?",
+    content: "Welcome to EvenPath! I'm your AI assistant, ready to help with anything you need. What would you like to explore today?",
     suggestedFollowUps: [
         "What services do you offer?",
-        "Tell me about your company vision.",
-        "How can I contact you?",
+        "Tell me about your company vision",
+        "How can I get in touch?"
     ]
 };
 
 const ChatLogo = () => (
-  <div className="flex items-center justify-center h-8 w-8 rounded-full bg-gradient-to-br from-blue-500 to-emerald-400">
-      <Sparkles className="h-5 w-5 text-white" />
-  </div>
+    <div className="relative flex items-center justify-center h-9 w-9 rounded-xl bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-500 shadow-lg">
+        <div className="absolute inset-0 bg-gradient-to-br from-violet-400/20 to-transparent rounded-xl"></div>
+        <Zap className="h-5 w-5 text-white relative z-10" />
+        <div className="absolute inset-0 rounded-xl bg-white/10 backdrop-blur-sm"></div>
+    </div>
 );
-
 
 export default function ChatWidget() {
   const { 
@@ -69,7 +70,7 @@ export default function ChatWidget() {
       }
       inputRef.current?.focus();
     }
-  }, [isOpen, prompt]);
+  }, [isOpen, prompt, setPrompt]);
 
 
   const handleSendMessage = async (messageContent: string) => {
@@ -90,7 +91,7 @@ export default function ChatWidget() {
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
       console.error('Chat error:', error);
-      const errorMessage: Message = { role: 'assistant', content: "Sorry, I'm having trouble connecting. Please try again later." };
+      const errorMessage: Message = { role: 'assistant', content: "I'm having trouble connecting right now. Please try again in a moment." };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
@@ -98,8 +99,8 @@ export default function ChatWidget() {
     }
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: FormEvent) => {
+    e?.preventDefault();
     handleSendMessage(input);
     setInput('');
   };
@@ -120,128 +121,213 @@ export default function ChatWidget() {
 
   return (
     <>
-      <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3">
-        {/* Contextual Question */}
+      <div className="fixed bottom-8 right-8 z-50 flex items-end gap-4">
+        {/* Contextual Question Bubble */}
         <div 
           className={cn(
-            "transition-all duration-300 ease-in-out",
-            activeContextualQuestion && !isOpen ? "opacity-100 -translate-x-0" : "opacity-0 translate-x-4 pointer-events-none"
+            "transition-all duration-500 ease-out transform-gpu",
+            activeContextualQuestion && !isOpen 
+              ? "opacity-100 translate-y-0 scale-100" 
+              : "opacity-0 translate-y-4 scale-95 pointer-events-none"
             )}
         >
-          <Button
-            variant="outline"
-            className="rounded-full shadow-lg bg-white/80 backdrop-blur-sm hover:bg-white text-sm h-auto py-3 px-5 group"
-            onClick={handleContextualQuestionClick}
-          >
-            <MessageSquarePlus className="mr-2 h-4 w-4 text-primary transition-transform group-hover:scale-110" />
-            {activeContextualQuestion}
-          </Button>
+          <div className="relative group">
+            <div className="absolute -inset-1 bg-gradient-to-r from-violet-500 to-indigo-500 rounded-2xl blur-lg opacity-25 group-hover:opacity-40 transition duration-300"></div>
+            <Button
+              variant="outline"
+              className="relative rounded-2xl shadow-xl bg-white/90 backdrop-blur-md hover:bg-white border-0 text-sm h-auto py-4 px-6 group hover:shadow-2xl transition-all duration-300"
+              onClick={handleContextualQuestionClick}
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-violet-50 to-indigo-50 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <MessageSquarePlus className="mr-3 h-4 w-4 text-violet-600 transition-transform group-hover:scale-110 relative z-10" />
+              <span className="relative z-10 font-medium text-gray-700">{activeContextualQuestion}</span>
+            </Button>
+          </div>
         </div>
 
-        {/* Chat Toggle Button */}
+        {/* Enhanced Chat Toggle Button */}
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
-                <Button
-                    className="h-16 w-16 rounded-full shadow-lg transition-transform duration-300 bg-gradient-to-br from-blue-500 to-emerald-400 hover:scale-110 animate-pulse-deep text-white"
-                    size="icon"
-                    onClick={() => setIsOpen(!isOpen)}
-                    >
-                    {isOpen ? <X size={28} /> : <MessageSquare size={28}/>}
-                    <span className="sr-only">Toggle Chat</span>
-                </Button>
+                <div className="relative">
+                  <div className="absolute -inset-2 bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-500 rounded-full blur-xl opacity-30 animate-pulse"></div>
+                  <Button
+                      className={cn(
+                        "relative h-16 w-16 rounded-full shadow-2xl transition-all duration-300 transform-gpu",
+                        "bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-500",
+                        "hover:scale-110 hover:shadow-violet-500/25",
+                        "text-white border-2 border-white/20",
+                        "before:absolute before:inset-0 before:rounded-full before:bg-white/10 before:backdrop-blur-sm",
+                        isOpen ? "rotate-90" : "animate-pulse"
+                      )}
+                      size="icon"
+                      onClick={() => setIsOpen(!isOpen)}
+                      >
+                      <div className="relative z-10 transition-transform duration-300">
+                        {isOpen ? <X size={28} /> : <MessageSquare size={28}/>}
+                      </div>
+                      <span className="sr-only">Toggle Chat</span>
+                  </Button>
+                </div>
             </SheetTrigger>
-            <SheetContent className="w-full max-w-lg flex flex-col p-0" side="right">
-            <SheetHeader className="p-4 border-b text-left bg-gradient-to-br from-slate-50 to-blue-50/30">
-                <SheetTitle className='flex items-center gap-3 font-headline text-blue-950'>
-                    <ChatLogo /> AI Assistant
-                </SheetTitle>
-            </SheetHeader>
-            <div className="flex-1 flex flex-col overflow-hidden bg-slate-50/50">
-                <ScrollArea className="flex-1" ref={scrollAreaRef}>
-                <div className="p-6 space-y-6">
-                    {messages.map((message, index) => (
-                    <div key={index} className='group animate-in fade-in-20 slide-in-from-bottom-4 duration-500'>
-                        <div
-                        className={cn(
-                            'flex items-start gap-3',
-                            message.role === 'user' && 'justify-end'
-                        )}
-                        >
-                        {message.role === 'assistant' && (
-                            <Avatar className="h-9 w-9 border bg-white">
-                                <AvatarFallback className='bg-gradient-to-br from-blue-500 to-emerald-400'>
-                                    <Sparkles className='h-5 w-5 text-white'/>
+            
+            <SheetContent className="w-full max-w-md flex flex-col p-0 border-0 shadow-2xl" side="right">
+              {/* Enhanced Header */}
+              <SheetHeader className="p-6 border-b border-gray-100/50 bg-gradient-to-br from-gray-50 via-violet-50/30 to-indigo-50/30">
+                  <SheetTitle className='flex items-center gap-4 text-xl font-bold bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent'>
+                      <ChatLogo /> 
+                      <div className="flex flex-col items-start">
+                        <span>AI Assistant</span>
+                        <span className="text-xs text-gray-500 font-normal">Always here to help</span>
+                      </div>
+                  </SheetTitle>
+              </SheetHeader>
+              
+              {/* Chat Area */}
+              <div className="flex-1 flex flex-col overflow-hidden bg-gradient-to-b from-gray-50/50 to-white">
+                  <ScrollArea className="flex-1" ref={scrollAreaRef}>
+                  <div className="p-6 space-y-8">
+                      {messages.map((message, index) => (
+                      <div key={index} className='group animate-in fade-in-50 slide-in-from-bottom-8 duration-700'>
+                          <div
+                          className={cn(
+                              'flex items-start gap-4',
+                              message.role === 'user' && 'justify-end'
+                          )}
+                          >
+                          {message.role === 'assistant' && (
+                              <div className="relative">
+                                <div className="absolute -inset-1 bg-gradient-to-br from-violet-500 to-indigo-500 rounded-xl blur opacity-20"></div>
+                                <Avatar className="relative h-10 w-10 border-2 border-white shadow-lg">
+                                    <AvatarFallback className='bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-500'>
+                                        <Zap className='h-5 w-5 text-white'/>
+                                    </AvatarFallback>
+                                </Avatar>
+                              </div>
+                          )}
+                          
+                          <div
+                              className={cn(
+                              'relative px-5 py-4 rounded-2xl max-w-xs shadow-lg transition-all duration-300 group-hover:shadow-xl',
+                              message.role === 'user'
+                                  ? 'bg-gradient-to-br from-violet-500 to-indigo-500 text-white rounded-br-md shadow-violet-500/25 border border-white/20'
+                                  : 'bg-white text-gray-800 rounded-bl-md border border-gray-100 shadow-gray-200/50'
+                              )}
+                          >
+                              {message.role === 'assistant' && (
+                                <div className="absolute inset-0 bg-gradient-to-br from-violet-50/50 to-indigo-50/50 rounded-2xl rounded-bl-md opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                              )}
+                              <p className="text-sm leading-relaxed font-medium relative z-10">{message.content}</p>
+                          </div>
+                          
+                          {message.role === 'user' && (
+                              <Avatar className="h-10 w-10 border-2 border-gray-200 shadow-lg">
+                                  <AvatarFallback className='bg-gradient-to-br from-gray-100 to-gray-200'>
+                                    <User size={18} className="text-gray-600"/>
+                                  </AvatarFallback>
+                              </Avatar>
+                          )}
+                          </div>
+                          
+                          {/* Enhanced Suggested Follow-ups */}
+                          {message.role === 'assistant' && message.suggestedFollowUps && message.suggestedFollowUps.length > 0 && !isLoading && index === messages.length - 1 && (
+                          <div className="flex flex-wrap items-start gap-3 pt-5 pl-14">
+                              {message.suggestedFollowUps.map((q, idx) => (
+                                  <div key={q} className="relative group/btn">
+                                    <div className="absolute -inset-1 bg-gradient-to-r from-violet-400 to-indigo-400 rounded-xl blur opacity-0 group-hover/btn:opacity-30 transition duration-300"></div>
+                                    <Button 
+                                        variant="outline" 
+                                        size="sm" 
+                                        className={cn(
+                                          "relative text-left h-auto py-3 px-4 text-xs font-medium rounded-xl",
+                                          "bg-white/80 backdrop-blur-sm border-gray-200",
+                                          "hover:bg-white hover:shadow-lg hover:border-violet-300",
+                                          "transition-all duration-300 transform hover:scale-105",
+                                          "animate-in fade-in-50 slide-in-from-bottom-4"
+                                        )}
+                                        style={{ animationDelay: `${idx * 100}ms` }}
+                                        onClick={() => handleSuggestedQuestion(q)}
+                                    >
+                                        {q}
+                                    </Button>
+                                  </div>
+                              ))}
+                          </div>
+                          )}
+                      </div>
+                      ))}
+                      
+                      {/* Enhanced Loading State */}
+                      {isLoading && (
+                      <div className="flex items-start gap-4 animate-in fade-in-50">
+                          <div className="relative">
+                            <div className="absolute -inset-1 bg-gradient-to-br from-violet-500 to-indigo-500 rounded-xl blur opacity-20"></div>
+                            <Avatar className="relative h-10 w-10 border-2 border-white shadow-lg">
+                                <AvatarFallback className='bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-500'>
+                                    <Zap className='h-5 w-5 text-white animate-pulse'/>
                                 </AvatarFallback>
                             </Avatar>
+                          </div>
+                          <div className="bg-white px-5 py-4 rounded-2xl max-w-xs shadow-lg rounded-bl-md border border-gray-100">
+                            <div className="flex items-center gap-2">
+                              <div className="flex gap-1">
+                                <div className="w-2 h-2 bg-violet-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                                <div className="w-2 h-2 bg-violet-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                                <div className="w-2 h-2 bg-violet-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                              </div>
+                              <span className="text-sm text-gray-500 font-medium">Thinking</span>
+                            </div>
+                          </div>
+                      </div>
+                      )}
+                  </div>
+                  </ScrollArea>
+                  
+                  {/* Enhanced Input Area */}
+                  <div className="p-6 border-t border-gray-100/50 bg-white/80 backdrop-blur-sm">
+                    <form onSubmit={handleSubmit} className="flex items-center gap-4">
+                      <div className="relative flex-1">
+                        <Input
+                        ref={inputRef}
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        placeholder="Ask me anything..."
+                        autoComplete="off"
+                        className={cn(
+                          "h-12 text-sm rounded-2xl pr-4 pl-5",
+                          "bg-gray-50/80 backdrop-blur-sm border-gray-200",
+                          "focus-visible:ring-2 focus-visible:ring-violet-500/20 focus-visible:border-violet-400",
+                          "placeholder:text-gray-400 font-medium",
+                          "transition-all duration-300"
                         )}
-                        <div
-                            className={cn(
-                            'p-3 px-4 rounded-2xl max-w-sm shadow-md',
-                            message.role === 'user'
-                                ? 'bg-primary text-primary-foreground rounded-br-none'
-                                : 'bg-white text-gray-800 rounded-bl-none'
-                            )}
+                        disabled={isLoading}
+                        />
+                      </div>
+                      <div className="relative">
+                        <div className="absolute -inset-1 bg-gradient-to-r from-violet-500 to-indigo-500 rounded-2xl blur opacity-30"></div>
+                        <Button 
+                          type="submit"
+                          size="icon" 
+                          className={cn(
+                            "relative h-12 w-12 rounded-2xl shadow-lg",
+                            "bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-500",
+                            "hover:shadow-xl hover:shadow-violet-500/25 hover:scale-105",
+                            "transition-all duration-300 transform-gpu",
+                            "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                          )}
+                          disabled={isLoading || !input.trim()}
                         >
-                            <p className="text-sm leading-relaxed font-body">{message.content}</p>
-                        </div>
-                        {message.role === 'user' && (
-                            <Avatar className="h-9 w-9 border-2 border-white">
-                                <AvatarFallback className='bg-slate-200'><User size={18}/></AvatarFallback>
-                            </Avatar>
-                        )}
-                        </div>
-                        {message.role === 'assistant' && message.suggestedFollowUps && message.suggestedFollowUps.length > 0 && !isLoading && index === messages.length - 1 && (
-                        <div className="flex flex-wrap items-start gap-2 pt-4 pl-12">
-                            {message.suggestedFollowUps.map((q) => (
-                                <Button 
-                                    key={q} 
-                                    variant="outline" 
-                                    size="sm" 
-                                    className="text-left h-auto py-2 text-xs bg-white/50 backdrop-blur-sm"
-                                    onClick={() => handleSuggestedQuestion(q)}
-                                >
-                                    {q}
-                                </Button>
-                            ))}
-                        </div>
-                        )}
-                    </div>
-                    ))}
-                    {isLoading && (
-                    <div className="flex items-start gap-3 animate-in fade-in-20">
-                        <Avatar className="h-9 w-9 border bg-white">
-                            <AvatarFallback className='bg-gradient-to-br from-blue-500 to-emerald-400'>
-                                <Sparkles className='h-5 w-5 text-white'/>
-                            </AvatarFallback>
-                        </Avatar>
-                        <div className="bg-white p-3 px-4 rounded-2xl max-w-xs shadow-md rounded-bl-none">
-                        <p className="text-sm animate-pulse text-gray-500">Thinking...</p>
-                        </div>
-                    </div>
-                    )}
-                </div>
-                </ScrollArea>
-                <div className="p-4 border-t bg-white">
-                <form onSubmit={handleSubmit} className="flex items-center gap-3">
-                    <Input
-                    ref={inputRef}
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder="Ask anything..."
-                    autoComplete="off"
-                    className="h-11 text-sm rounded-full bg-slate-100 focus-visible:ring-primary/50"
-                    disabled={isLoading}
-                    />
-                    <Button type="submit" size="icon" className="h-11 w-11 rounded-full bg-primary hover:bg-primary/90" disabled={isLoading}>
-                    <Send className="h-5 w-5" />
-                    <span className="sr-only">Send</span>
-                    </Button>
-                </form>
-                </div>
-            </div>
+                          <ArrowUp className="h-5 w-5 text-white" />
+                          <span className="sr-only">Send</span>
+                        </Button>
+                      </div>
+                    </form>
+                  </div>
+              </div>
             </SheetContent>
         </Sheet>
       </div>
     </>
   );
 }
+
+    
