@@ -7,10 +7,9 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Bot, User, Send, MessageSquare, X, MessageSquarePlus } from 'lucide-react';
+import { Bot, User, Send, MessageSquare, X, MessageSquarePlus, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { aiPoweredChatSupport } from '@/ai/flows/ai-powered-chat-support';
-import Logo from '@/components/logo';
 import { useChatStore } from '@/hooks/use-chat-store';
 
 type Message = {
@@ -28,6 +27,13 @@ const initialMessage: Message = {
         "How can I contact you?",
     ]
 };
+
+const ChatLogo = () => (
+  <div className="flex items-center justify-center h-8 w-8 rounded-full bg-gradient-to-br from-blue-500 to-emerald-400">
+      <Sparkles className="h-5 w-5 text-white" />
+  </div>
+);
+
 
 export default function ChatWidget() {
   const { 
@@ -119,7 +125,7 @@ export default function ChatWidget() {
         <div 
           className={cn(
             "transition-all duration-300 ease-in-out",
-            activeContextualQuestion && !isOpen ? "opacity-100 translate-x-0" : "opacity-0 translate-x-4 pointer-events-none"
+            activeContextualQuestion && !isOpen ? "opacity-100 -translate-x-0" : "opacity-0 translate-x-4 pointer-events-none"
             )}
         >
           <Button
@@ -136,7 +142,7 @@ export default function ChatWidget() {
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
                 <Button
-                    className="h-16 w-16 rounded-full shadow-lg hover:scale-110 transition-transform duration-300"
+                    className="h-16 w-16 rounded-full shadow-lg transition-transform duration-300 bg-primary hover:bg-primary/90 hover:scale-110 animate-pulse-deep"
                     size="icon"
                     onClick={() => setIsOpen(!isOpen)}
                     >
@@ -145,40 +151,42 @@ export default function ChatWidget() {
                 </Button>
             </SheetTrigger>
             <SheetContent className="w-full max-w-lg flex flex-col p-0" side="right">
-            <SheetHeader className="p-6 border-b text-left">
-                <SheetTitle className='flex items-center gap-3'>
-                    <Logo /> Chat
+            <SheetHeader className="p-4 border-b text-left bg-gradient-to-br from-slate-50 to-blue-50/30">
+                <SheetTitle className='flex items-center gap-3 font-headline text-blue-950'>
+                    <ChatLogo /> AI Assistant
                 </SheetTitle>
             </SheetHeader>
-            <div className="flex-1 flex flex-col overflow-hidden">
+            <div className="flex-1 flex flex-col overflow-hidden bg-slate-50/50">
                 <ScrollArea className="flex-1" ref={scrollAreaRef}>
-                <div className="p-6 space-y-4">
+                <div className="p-6 space-y-6">
                     {messages.map((message, index) => (
-                    <div key={index}>
+                    <div key={index} className='group animate-in fade-in-20 slide-in-from-bottom-4 duration-500'>
                         <div
                         className={cn(
-                            'flex items-start gap-4',
+                            'flex items-start gap-3',
                             message.role === 'user' && 'justify-end'
                         )}
                         >
                         {message.role === 'assistant' && (
-                            <Avatar className="h-9 w-9 border">
-                            <AvatarFallback><Bot size={18}/></AvatarFallback>
+                            <Avatar className="h-9 w-9 border bg-white">
+                                <AvatarFallback className='bg-gradient-to-br from-blue-500 to-emerald-400'>
+                                    <Sparkles className='h-5 w-5 text-white'/>
+                                </AvatarFallback>
                             </Avatar>
                         )}
                         <div
                             className={cn(
-                            'p-3 rounded-lg max-w-sm shadow-sm',
+                            'p-3 px-4 rounded-2xl max-w-sm shadow-md',
                             message.role === 'user'
-                                ? 'bg-primary text-primary-foreground'
-                                : 'bg-slate-100'
+                                ? 'bg-primary text-primary-foreground rounded-br-none'
+                                : 'bg-white text-gray-800 rounded-bl-none'
                             )}
                         >
                             <p className="text-sm leading-relaxed font-body">{message.content}</p>
                         </div>
                         {message.role === 'user' && (
-                            <Avatar className="h-9 w-9">
-                            <AvatarFallback><User size={18}/></AvatarFallback>
+                            <Avatar className="h-9 w-9 border-2 border-white">
+                                <AvatarFallback className='bg-slate-200'><User size={18}/></AvatarFallback>
                             </Avatar>
                         )}
                         </div>
@@ -189,7 +197,7 @@ export default function ChatWidget() {
                                     key={q} 
                                     variant="outline" 
                                     size="sm" 
-                                    className="text-left h-auto py-2 text-xs"
+                                    className="text-left h-auto py-2 text-xs bg-white/50 backdrop-blur-sm"
                                     onClick={() => handleSuggestedQuestion(q)}
                                 >
                                     {q}
@@ -200,18 +208,20 @@ export default function ChatWidget() {
                     </div>
                     ))}
                     {isLoading && (
-                    <div className="flex items-start gap-3">
-                        <Avatar className="h-9 w-9 border">
-                        <AvatarFallback><Bot size={18}/></AvatarFallback>
+                    <div className="flex items-start gap-3 animate-in fade-in-20">
+                        <Avatar className="h-9 w-9 border bg-white">
+                            <AvatarFallback className='bg-gradient-to-br from-blue-500 to-emerald-400'>
+                                <Sparkles className='h-5 w-5 text-white'/>
+                            </AvatarFallback>
                         </Avatar>
-                        <div className="bg-slate-100 p-3 rounded-lg max-w-xs shadow-sm">
-                        <p className="text-sm animate-pulse">...</p>
+                        <div className="bg-white p-3 px-4 rounded-2xl max-w-xs shadow-md rounded-bl-none">
+                        <p className="text-sm animate-pulse text-gray-500">Thinking...</p>
                         </div>
                     </div>
                     )}
                 </div>
                 </ScrollArea>
-                <div className="p-4 border-t bg-slate-50">
+                <div className="p-4 border-t bg-white">
                 <form onSubmit={handleSubmit} className="flex items-center gap-3">
                     <Input
                     ref={inputRef}
@@ -219,10 +229,10 @@ export default function ChatWidget() {
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Ask anything..."
                     autoComplete="off"
-                    className="h-11 text-sm"
+                    className="h-11 text-sm rounded-full bg-slate-100 focus-visible:ring-primary/50"
                     disabled={isLoading}
                     />
-                    <Button type="submit" size="icon" className="h-11 w-11" disabled={isLoading}>
+                    <Button type="submit" size="icon" className="h-11 w-11 rounded-full bg-primary hover:bg-primary/90" disabled={isLoading}>
                     <Send className="h-5 w-5" />
                     <span className="sr-only">Send</span>
                     </Button>
