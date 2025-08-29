@@ -314,23 +314,6 @@ export default function ChatWidget() {
   if (isMobile) {
     return (
       <>
-         <div
-            className={cn(
-                "fixed bottom-6 right-6 z-50 transition-all duration-300 ease-in-out",
-                activeContextualQuestion && !isWidgetOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
-            )}
-            >
-             <button
-                onClick={() => handleContextualQuestion(activeContextualQuestion)}
-                className="group flex items-center gap-3 rounded-full bg-white pl-3 pr-4 py-2.5 shadow-lg hover:shadow-xl transition-shadow duration-300 ease-in-out"
-            >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200 transition-colors">
-                    {getContextualIcon(activeContextualQuestion)}
-                </span>
-                <span className="text-gray-800 font-medium text-sm">{activeContextualQuestion}</span>
-                <ArrowRight className="h-4 w-4 text-gray-500 group-hover:translate-x-0.5 transition-transform" />
-            </button>
-        </div>
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
           <SheetContent className="w-full max-w-md flex flex-col p-0 border-l border-gray-200" side="right">
             <SheetHeader className="p-4 border-b bg-white flex flex-row items-center justify-between">
@@ -415,3 +398,5 @@ export default function ChatWidget() {
     </>
   );
 }
+
+    
