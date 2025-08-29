@@ -142,7 +142,7 @@ export default function ChatWidget() {
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
                 <Button
-                    className="h-16 w-16 rounded-full shadow-lg transition-transform duration-300 bg-primary hover:bg-primary/90 hover:scale-110 animate-pulse-deep"
+                    className="h-16 w-16 rounded-full shadow-lg transition-transform duration-300 bg-gradient-to-br from-blue-500 to-emerald-400 hover:scale-110 animate-pulse-deep text-white"
                     size="icon"
                     onClick={() => setIsOpen(!isOpen)}
                     >
