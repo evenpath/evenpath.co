@@ -21,6 +21,21 @@ const Header = () => {
     <header className="fixed top-0 w-full bg-white/98 backdrop-blur-sm z-40">
       <div className="max-w-8xl mx-auto px-8 lg:px-12">
         <div className="flex items-center justify-between h-24">
+          {/* Mobile Burger & Logo */}
+          <div className="flex items-center lg:hidden">
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="text-gray-600 hover:text-blue-950 mr-4"
+              aria-label="Toggle mobile menu"
+              aria-expanded={isMenuOpen}
+            >
+              {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
+            </button>
+            <Link href="/" className="flex items-center" aria-label="EvenPath Home">
+              <Logo />
+            </Link>
+          </div>
+
           {/* Desktop Logo & Nav */}
           <div className="hidden lg:flex items-center space-x-12">
             <Link href="/" className="flex items-center space-x-3" aria-label="EvenPath Home">
@@ -39,31 +54,8 @@ const Header = () => {
             </nav>
           </div>
 
-          {/* Mobile Burger & Logo */}
-          <div className="flex items-center lg:hidden">
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-gray-600 hover:text-blue-950 mr-4"
-              aria-label="Toggle mobile menu"
-              aria-expanded={isMenuOpen}
-            >
-              {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
-            </button>
-            <Link href="/" className="flex items-center" aria-label="EvenPath Home">
-              <Logo />
-            </Link>
-          </div>
-
-          {/* Chat buttons for both desktop and mobile */}
+          {/* Chat button for mobile */}
           <div className="flex items-center">
-             <Button
-                onClick={() => setIsOpen(true)}
-                variant="outline"
-                className="hidden lg:flex items-center border-gray-200 hover:bg-gray-100 hover:text-blue-950"
-              >
-                <MessageSquare size={18} className="mr-2"/>
-                Chat with us
-              </Button>
                <Button
                 onClick={() => setIsOpen(true)}
                 variant="ghost"
