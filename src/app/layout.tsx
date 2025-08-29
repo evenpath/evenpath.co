@@ -7,10 +7,39 @@ import Footer from '@/components/layout/footer';
 import ChatWidget from '@/components/chat-widget';
 
 export const metadata: Metadata = {
-  title: 'EvenPath AI: AI-First Consulting',
+  title: 'EvenPath AI: AI-First Consulting for Automation & UX',
   description:
-    'Pave Your Path to Innovation with AI-Powered Solutions. We blend cutting-edge AI automation with expert UI/UX design to streamline your business and elevate user experiences.',
+    'EvenPath AI supercharges businesses with AI-powered automation and expert UI/UX design. Streamline operations, reduce costs, and elevate user experiences to pave your path to innovation.',
+  keywords: ['AI consulting', 'UI/UX design', 'business automation', 'AI solutions', 'process optimization', 'user experience', 'fintech AI', 'startup consulting'],
+  authors: [{ name: 'The EvenPath Team', url: 'https://evenpath.co' }],
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    title: 'EvenPath AI: AI-First Consulting for Automation & UX',
+    description: 'Pave Your Path to Innovation with AI-Powered Solutions. We blend cutting-edge AI automation with expert UI/UX design to streamline your business and elevate user experiences.',
+    url: 'https://evenpath.co',
+    siteName: 'EvenPath AI',
+    images: [
+      {
+        url: 'https://picsum.photos/1200/630?grayscale', // Replace with your actual OG image URL
+        width: 1200,
+        height: 630,
+        alt: 'EvenPath AI services for automation and design.',
+      },
+    ],
+    locale: 'en_US',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'EvenPath AI: AI-First Consulting for Automation & UX',
+    description: 'Supercharge your business with AI automation and expert UI/UX design from EvenPath AI.',
+    images: ['https://picsum.photos/1200/630?grayscale'], // Replace with your actual Twitter card image URL
+  },
 };
+
 
 export default function RootLayout({
   children,

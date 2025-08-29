@@ -18,7 +18,7 @@ const Header = () => {
     <header className="fixed top-0 w-full bg-white/98 backdrop-blur-sm z-50">
       <div className="max-w-8xl mx-auto px-8 lg:px-12">
         <div className="flex items-center justify-between h-24">
-          <Link href="/" className="flex items-center space-x-3">
+          <Link href="/" className="flex items-center space-x-3" aria-label="EvenPath Home">
             <Logo />
           </Link>
           
@@ -38,6 +38,8 @@ const Header = () => {
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="text-gray-600 hover:text-blue-950"
+              aria-label="Toggle mobile menu"
+              aria-expanded={isMenuOpen}
             >
               {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
             </button>

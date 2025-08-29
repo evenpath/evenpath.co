@@ -18,7 +18,7 @@ const Footer = () => {
     <footer className="py-20 bg-slate-50">
       <div className="max-w-8xl mx-auto px-8 lg:px-12">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center">
-        <Link href="/" className="flex items-center space-x-3 mb-8 lg:mb-0">
+        <Link href="/" className="flex items-center space-x-3 mb-8 lg:mb-0" aria-label="EvenPath Home">
             <Logo />
           </Link>
           <div className="flex flex-col lg:flex-row space-y-6 lg:space-y-0 lg:space-x-12">
