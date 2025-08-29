@@ -29,7 +29,7 @@ const Hero = () => {
         
         {/* Subheadline with better spacing */}
         <div className="mb-12">
-          <h2 className="font-body text-xl sm:text-2xl lg:text-3xl text-gray-700 leading-relaxed max-w-4xl mx-auto">
+          <h2 className="font-body text-lg sm:text-xl lg:text-2xl text-gray-700 leading-relaxed max-w-4xl mx-auto">
             Transform your business with precision-built AI solutions and intelligent design systems that deliver measurable results
           </h2>
         </div>
