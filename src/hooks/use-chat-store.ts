@@ -8,6 +8,8 @@ type ChatState = {
   setInput: (input: string) => void;
   prompt: string | null;
   setPrompt: (prompt: string | null) => void;
+  activeContextualQuestion: string | null;
+  setActiveContextualQuestion: (question: string | null) => void;
 };
 
 export const useChatStore = create<ChatState>((set) => ({
@@ -17,4 +19,6 @@ export const useChatStore = create<ChatState>((set) => ({
   setInput: (input) => set({ input }),
   prompt: null,
   setPrompt: (prompt) => set({ prompt }),
+  activeContextualQuestion: null,
+  setActiveContextualQuestion: (question) => set({ activeContextualQuestion: question }),
 }));

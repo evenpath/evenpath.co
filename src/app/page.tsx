@@ -6,28 +6,24 @@ import Services from '@/components/sections/services';
 import Stats from '@/components/sections/stats';
 import Testimonials from '@/components/sections/testimonials';
 import WhyEvenPath from '@/components/sections/why-evenpath';
-import ContextualQuestion from '@/components/contextual-question';
+import SectionObserver from '@/components/section-observer';
+
+const sections = [
+  { id: 'stats', component: <Stats />, question: "What do these stats mean for my business?" },
+  { id: 'about', component: <About />, question: "What's the founding story of EvenPath?" },
+  { id: 'services', component: <Services />, question: "Which service is right for a company like mine?" },
+  { id: 'why-evenpath', component: <WhyEvenPath />, question: "How do you ensure ethical AI practices?" },
+]
 
 export default function Home() {
   return (
     <main>
       <Hero />
-      <div className="relative">
-        <Stats />
-        <ContextualQuestion question="What do these stats mean for my business?" />
-      </div>
-      <div className="relative">
-        <About />
-        <ContextualQuestion question="What's the founding story of EvenPath?" />
-      </div>
-      <div className="relative">
-        <Services />
-        <ContextualQuestion question="Which service is right for a company like mine?" />
-      </div>
-      <div className="relative">
-        <WhyEvenPath />
-        <ContextualQuestion question="How do you ensure ethical AI practices?" />
-      </div>
+      {sections.map(({id, component, question}) => (
+        <SectionObserver key={id} sectionId={id} question={question}>
+          {component}
+        </SectionObserver>
+      ))}
       <Testimonials />
       <Cta />
     </main>
