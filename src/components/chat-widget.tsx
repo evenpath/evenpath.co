@@ -10,7 +10,6 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Bot, User, Send, MessageSquare, X, MessageSquarePlus, ArrowRight, Loader } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { aiPoweredChatSupport } from '@/ai/flows/ai-powered-chat-support';
-import { saveChatToFirestore } from '@/ai/flows/save-chat-to-firestore';
 import { useChatStore } from '@/hooks/use-chat-store';
 
 type Message = {
@@ -19,11 +18,16 @@ type Message = {
   suggestedFollowUps?: string[];
 };
 
-type ChatStage = 'collectingInfo' | 'chatting' | 'finished';
+type ChatStage = 'chatting' | 'collectingInfo' | 'finished';
 
 const initialWelcomeMessage: Message = {
   role: 'assistant',
-  content: "Welcome to EvenPath! To get started, could you please tell me your name?",
+  content: "Welcome to EvenPath! How can I help you today?",
+  suggestedFollowUps: [
+    "What services do you offer?",
+    "Tell me about your company",
+    "How can I contact you?",
+  ],
 };
 
 export default function ChatWidget() {
@@ -39,7 +43,7 @@ export default function ChatWidget() {
 
   const [messages, setMessages] = useState<Message[]>([initialWelcomeMessage]);
   const [isLoading, setIsLoading] = useState(false);
-  const [stage, setStage] = useState<ChatStage>('collectingInfo');
+  const [stage, setStage] = useState<ChatStage>('chatting');
   const [userInfo, setUserInfo] = useState({ name: '', email: '' });
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -56,23 +60,10 @@ export default function ChatWidget() {
     if (isOpen) {
       inputRef.current?.focus();
       if (prompt) {
-        handleContextualQuestion(prompt);
+        handleSendMessage(prompt);
         setPrompt(null);
       }
     } else {
-      // When closing the chat, if it was in 'chatting' mode, save it.
-      if (stage === 'chatting' && messages.length > 2) {
-        setStage('finished');
-        saveChatToFirestore({
-          name: userInfo.name,
-          email: userInfo.email,
-          chatHistory: messages.map(m => ({ role: m.role, content: m.content })),
-        }).then(() => {
-            console.log("Chat saved to Firestore.");
-        }).catch(error => {
-            console.error("Failed to save chat:", error);
-        });
-      }
       // Reset for next time
       resetChat();
     }
@@ -80,59 +71,63 @@ export default function ChatWidget() {
 
   const resetChat = () => {
     setMessages([initialWelcomeMessage]);
-    setStage('collectingInfo');
+    setStage('chatting');
     setUserInfo({ name: '', email: '' });
     setInput('');
   };
 
   const handleContextualQuestion = async (question: string) => {
-    // If user clicks a contextual question, we assume they want to chat.
-    // If we don't have their info, we need to get it first.
-    if (stage === 'collectingInfo' && !userInfo.name) {
-       setPrompt(question); // Save question for later
-       setIsOpen(true);
-       // The standard welcome flow will take over.
-    } else {
-       // We have user info, or they are already chatting.
-       setIsOpen(true);
-       await handleSendMessage(question);
-    }
+    setIsOpen(true);
+    await handleSendMessage(question);
   };
 
-  const handleInfoCollection = () => {
+  const handleInfoCollection = async () => {
     if (!input.trim()) return;
-
+  
     const userMessage: Message = { role: 'user', content: input };
     let nextAssistantMessage: Message;
-
+    
+    let updatedUserInfo = { ...userInfo };
+  
     if (!userInfo.name) {
-      setUserInfo({ ...userInfo, name: input });
+      updatedUserInfo.name = input;
+      setUserInfo(updatedUserInfo);
       nextAssistantMessage = {
         role: 'assistant',
-        content: `Great to meet you, ${input}! What's your email address?`,
+        content: `Great, I have your name as ${input}. What is your email address?`,
       };
+      setMessages(prev => [...prev, userMessage, nextAssistantMessage]);
+      setInput('');
+      inputRef.current?.focus();
     } else {
-      setUserInfo({ ...userInfo, email: input });
-      nextAssistantMessage = {
-        role: 'assistant',
-        content: `Thanks! I have your email. How can I help you today?`,
-        suggestedFollowUps: [
-          "What services do you offer?",
-          "Tell me about your company",
-          "How can I contact you?",
-        ],
-      };
-      setStage('chatting');
-      // If there was a pending contextual question, ask it now.
-      if (prompt) {
-        handleSendMessage(prompt);
-        setPrompt(null);
+      updatedUserInfo.email = input;
+      setUserInfo(updatedUserInfo);
+      // Now we have both name and email, send to the backend to save.
+      setIsLoading(true);
+      setInput('');
+      setMessages(prev => [...prev, userMessage]);
+      
+      try {
+        const response = await aiPoweredChatSupport({
+          message: "User provided contact information.",
+          chatHistory: messages.map(m => ({ role: m.role, content: m.content })),
+          userInfo: updatedUserInfo
+        });
+        const assistantMessage: Message = {
+          role: 'assistant',
+          content: response.response,
+          suggestedFollowUps: [],
+        };
+        setMessages(prev => [...prev, assistantMessage]);
+        setStage('finished');
+      } catch (error) {
+        console.error('Chat error:', error);
+        const errorMessage: Message = { role: 'assistant', content: "There was an issue saving your information. Please try again." };
+        setMessages(prev => [...prev, errorMessage]);
+      } finally {
+        setIsLoading(false);
       }
     }
-    
-    setMessages(prev => [...prev, userMessage, nextAssistantMessage]);
-    setInput('');
-    inputRef.current?.focus();
   };
 
   const handleSendMessage = async (messageContent: string) => {
@@ -141,10 +136,16 @@ export default function ChatWidget() {
     const userMessage: Message = { role: 'user', content: messageContent };
     setMessages(prev => [...prev, userMessage]);
     setIsLoading(true);
+    setInput('');
 
     try {
       const chatHistory = [...messages, userMessage].map(m => ({ role: m.role, content: m.content }));
       const response = await aiPoweredChatSupport({ message: messageContent, chatHistory });
+      
+      if (response.requestForInfo) {
+        setStage('collectingInfo');
+      }
+
       const assistantMessage: Message = {
         role: 'assistant',
         content: response.response,
@@ -165,12 +166,12 @@ export default function ChatWidget() {
     e?.preventDefault();
     if (stage === 'collectingInfo') {
       handleInfoCollection();
-    } else {
+    } else if (stage === 'chatting') {
       handleSendMessage(input);
-      setInput('');
     }
+    // If stage is 'finished', do nothing on submit.
   };
-
+  
   const handleSuggestedQuestion = (question: string) => {
     if (!isOpen) {
         setIsOpen(true);
@@ -287,14 +288,16 @@ export default function ChatWidget() {
                     placeholder={
                         stage === 'collectingInfo' 
                         ? (!userInfo.name ? "Your name..." : "Your email...")
+                        : stage === 'finished'
+                        ? "The chat has ended."
                         : "Type your message..."
                     }
                     autoComplete="off"
                     className="h-10 text-sm rounded-lg border-gray-300 focus-visible:ring-1 focus-visible:ring-gray-900 focus-visible:border-gray-900"
-                    disabled={isLoading}
+                    disabled={isLoading || stage === 'finished'}
                     type={stage === 'collectingInfo' && userInfo.name ? 'email' : 'text'}
                   />
-                  <Button type="submit" size="icon" className={cn("h-10 w-10 rounded-lg bg-gray-900 hover:bg-gray-800 transition-colors duration-200", "disabled:opacity-50 disabled:cursor-not-allowed")} disabled={isLoading || !input.trim()}>
+                  <Button type="submit" size="icon" className={cn("h-10 w-10 rounded-lg bg-gray-900 hover:bg-gray-800 transition-colors duration-200", "disabled:opacity-50 disabled:cursor-not-allowed")} disabled={isLoading || !input.trim() || stage === 'finished'}>
                     <Send className="h-4 w-4 text-white" />
                     <span className="sr-only">Send</span>
                   </Button>

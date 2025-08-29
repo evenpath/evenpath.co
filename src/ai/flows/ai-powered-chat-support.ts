@@ -11,16 +11,19 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { qualifyLead } from './lead-qualification';
+import { saveChatToFirestore } from './save-chat-to-firestore';
 
 const AiPoweredChatSupportInputSchema = z.object({
   message: z.string().describe('The message from the user.'),
   chatHistory: z.array(z.object({role: z.enum(['user', 'assistant']), content: z.string()})).optional().describe('The chat history between the user and the assistant.'),
+  userInfo: z.object({name: z.string().optional(), email: z.string().optional()}).optional().describe('User information if collected.'),
 });
 export type AiPoweredChatSupportInput = z.infer<typeof AiPoweredChatSupportInputSchema>;
 
 const AiPoweredChatSupportOutputSchema = z.object({
   response: z.string().describe('The response from the AI assistant.'),
   suggestedFollowUps: z.array(z.string()).describe('A list of 2-3 relevant follow-up questions the user might want to ask. Should be an empty array if no follow-ups are relevant.'),
+  requestForInfo: z.boolean().describe('Set to true if the AI is now requesting user information after identifying them as a lead.'),
 });
 export type AiPoweredChatSupportOutput = z.infer<typeof AiPoweredChatSupportOutputSchema>;
 
@@ -43,6 +46,7 @@ Your Mission:
 - Answer questions about the company, its services (AI Automation and UI/UX), its mission, and its ethical approach.
 - After providing a response, ALWAYS suggest 2-3 relevant follow-up questions in the 'suggestedFollowUps' field to keep the conversation going. The suggestions should be concise and directly related to the last answer. If there are no logical follow-ups, return an empty array.
 - Keep responses concise, informative, and friendly. Maintain a slightly professional but approachable tone.
+- If you determine the user is a strong potential lead (based on their questions about pricing, specific services, or wanting to schedule a call), transition the conversation to collect their information. Ask for their name and email so a team member can follow up. Set 'requestForInfo' to true when you do this. Do not ask for information if they are just browsing.
 
 Company Vision: "We believe every business deserves access to intelligent automation and beautiful design - not just the Fortune 500s."
 
@@ -63,6 +67,33 @@ const aiPoweredChatSupportFlow = ai.defineFlow(
     outputSchema: AiPoweredChatSupportOutputSchema,
   },
   async input => {
+    // If user has provided their info and this is the "thank you" message, save to firestore
+    if (input.userInfo?.name && input.userInfo?.email) {
+       await saveChatToFirestore({
+            name: input.userInfo.name,
+            email: input.userInfo.email,
+            chatHistory: input.chatHistory!,
+        });
+        // Return a simple thank you message and end the flow here.
+        return {
+          response: "Thank you! We've received your information and a team member will be in touch with you shortly.",
+          suggestedFollowUps: [],
+          requestForInfo: false,
+        }
+    }
+
+
+    const leadResult = await qualifyLead({ chatHistory: [...(input.chatHistory || []), { role: 'user', content: input.message }] });
+
+    if (leadResult.isPotentialLead) {
+        // If the user is a potential lead, we ask for their information instead of continuing the chat.
+        return {
+            response: `It sounds like our services could be a great fit for you. ${leadResult.summary}. Could I get your name and email so a specialist can reach out to discuss this further?`,
+            suggestedFollowUps: [],
+            requestForInfo: true, // Signal to the UI that we are now collecting info
+        };
+    }
+
     const {output} = await prompt(input);
     return output!;
   }
