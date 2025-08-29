@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect, type FormEvent } from 'react';
@@ -7,10 +6,11 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Bot, User, Send, MessageSquare, X, MessageSquarePlus, ArrowRight, Loader } from 'lucide-react';
+import { Bot, User, Send, MessageSquare, X, MessageSquarePlus, ArrowRight, Calendar } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { aiPoweredChatSupport } from '@/ai/flows/ai-powered-chat-support';
 import { useChatStore } from '@/hooks/use-chat-store';
+import { useSchedulingStore } from '@/hooks/use-scheduling-store';
 
 type Message = {
   role: 'user' | 'assistant';
@@ -41,6 +41,7 @@ export default function ChatWidget() {
     activeContextualQuestion,
   } = useChatStore();
 
+  const { setIsOpen: setIsSchedulingOpen } = useSchedulingStore();
   const [messages, setMessages] = useState<Message[]>([initialWelcomeMessage]);
   const [isLoading, setIsLoading] = useState(false);
   const [stage, setStage] = useState<ChatStage>('chatting');
@@ -77,8 +78,12 @@ export default function ChatWidget() {
   };
 
   const handleContextualQuestion = async (question: string) => {
-    setIsOpen(true);
-    await handleSendMessage(question);
+    if (question.toLowerCase().includes('schedule')) {
+        setIsSchedulingOpen(true);
+    } else {
+        setIsOpen(true);
+        await handleSendMessage(question);
+    }
   };
 
   const handleInfoCollection = async () => {
@@ -173,11 +178,23 @@ export default function ChatWidget() {
   };
   
   const handleSuggestedQuestion = (question: string) => {
+    if (question.toLowerCase().includes('schedule')) {
+        setIsSchedulingOpen(true);
+        return;
+    }
     if (!isOpen) {
         setIsOpen(true);
     }
     handleSendMessage(question);
   };
+  
+  const getContextualIcon = (question: string | null) => {
+      if (!question) return <MessageSquarePlus className="mr-2 h-4 w-4 text-gray-600 group-hover:text-gray-800" />;
+      if (question.toLowerCase().includes('schedule')) {
+        return <Calendar className="mr-2 h-4 w-4 text-gray-600 group-hover:text-gray-800" />;
+      }
+      return <MessageSquarePlus className="mr-2 h-4 w-4 text-gray-600 group-hover:text-gray-800" />;
+  }
 
   return (
     <>
@@ -193,7 +210,7 @@ export default function ChatWidget() {
             className="rounded-lg shadow-lg bg-white hover:bg-gray-50 border border-gray-200 text-sm h-auto py-3 px-4 group hover:shadow-xl transition-all duration-200"
             onClick={() => handleContextualQuestion(activeContextualQuestion!)}
           >
-            <MessageSquarePlus className="mr-2 h-4 w-4 text-gray-600 group-hover:text-gray-800" />
+            {getContextualIcon(activeContextualQuestion)}
             <span className="text-gray-700 font-medium">{activeContextualQuestion}</span>
           </Button>
         </div>

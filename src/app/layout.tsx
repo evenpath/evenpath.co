@@ -5,6 +5,8 @@ import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import ChatWidget from '@/components/chat-widget';
+import SchedulingDialog from '@/components/scheduling-dialog'; // Import the new component
+import { SchedulingProvider } from '@/hooks/use-scheduling-store'; // Assuming a provider for the store
 
 export const metadata: Metadata = {
   title: 'EvenPath AI: AI-First Consulting for Automation & UX',
@@ -69,6 +71,7 @@ export default function RootLayout({
         {children}
         <Footer />
         <ChatWidget />
+        <SchedulingDialog />
         <Toaster />
       </body>
     </html>
