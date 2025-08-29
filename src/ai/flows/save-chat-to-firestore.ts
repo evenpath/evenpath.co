@@ -10,18 +10,11 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { getFirestore } from 'firebase-admin/firestore';
-import { initializeApp, getApps, cert } from 'firebase-admin/app';
+import { initializeApp, getApps } from 'firebase-admin/app';
 
 // Initialize Firebase Admin SDK
-const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_KEY
-  ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY)
-  : undefined;
-
 if (getApps().length === 0) {
-  initializeApp({
-    credential: serviceAccount && cert(serviceAccount),
-    projectId: 'evenpath-ai',
-  });
+  initializeApp();
 }
 
 const db = getFirestore();
