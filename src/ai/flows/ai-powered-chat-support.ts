@@ -46,7 +46,7 @@ Your Mission:
 - Answer questions about the company, its services (AI Automation and UI/UX), its mission, and its ethical approach.
 - After providing a response, ALWAYS suggest 2-3 relevant follow-up questions in the 'suggestedFollowUps' field to keep the conversation going. The suggestions should be concise and directly related to the last answer. If there are no logical follow-ups, return an empty array.
 - Keep responses concise, informative, and friendly. Maintain a slightly professional but approachable tone.
-- If you determine the user is a strong potential lead (based on their questions about pricing, specific services, or wanting to schedule a call), transition the conversation to collect their information. Ask for their name and email so a team member can follow up. Set 'requestForInfo' to true when you do this. Do not ask for information if they are just browsing.
+- If the user explicitly asks to "schedule a call", "get a quote", "talk to sales", "contact someone" or similar direct buying signals, transition the conversation to collect their information. Ask for their name and email so a team member can follow up. Set 'requestForInfo' to true ONLY when you are asking for this information.
 
 Company Vision: "We believe every business deserves access to intelligent automation and beautiful design - not just the Fortune 500s."
 
@@ -81,20 +81,51 @@ const aiPoweredChatSupportFlow = ai.defineFlow(
           requestForInfo: false,
         }
     }
-
+    
+    // First, check if we are in the middle of an explicit info request.
+    const lastAssistantMessage = input.chatHistory?.slice(-1).find(m => m.role === 'assistant');
+    if (lastAssistantMessage?.content.includes('Could I get your name and email')) {
+        // The AI has asked for info, so now we let the main prompt handle the user's reply.
+        // It will either get the info or the user will decline. The prompt is designed to handle this.
+        const {output} = await prompt(input);
+        return output!;
+    }
 
     const leadResult = await qualifyLead({ chatHistory: [...(input.chatHistory || []), { role: 'user', content: input.message }] });
 
-    if (leadResult.isPotentialLead) {
-        // If the user is a potential lead, we ask for their information instead of continuing the chat.
+    // IMPORTANT: Check for explicit "get in touch" trigger phrases from the user.
+    const userWantsToConnect = /schedule|contact|talk to|quote|pricing|get in touch|speak to/i.test(input.message);
+
+    if (leadResult.isPotentialLead && userWantsToConnect) {
+        // The user is a lead AND they have asked to connect. NOW we ask for info.
         return {
-            response: `It sounds like our services could be a great fit for you. ${leadResult.summary}. Could I get your name and email so a specialist can reach out to discuss this further?`,
+            response: `It sounds like our services could be a great fit for you. I can have a specialist reach out. ${leadResult.summary}. Could I get your name and email to proceed?`,
             suggestedFollowUps: [],
             requestForInfo: true, // Signal to the UI that we are now collecting info
         };
     }
 
     const {output} = await prompt(input);
+    
+    // If the regular prompt decided to ask for info, respect that.
+    if(output?.requestForInfo) {
+      return output;
+    }
+
+    // If the user is a potential lead but hasn't asked to connect, gently guide them.
+    if (leadResult.isPotentialLead) {
+      const refinedOutput = {
+        ...output!,
+        response: `${output!.response} Based on your questions, it seems our services could align well with your goals.`,
+        suggestedFollowUps: [
+          "How would you schedule a call?",
+          "What are your pricing models?",
+          ...output!.suggestedFollowUps.slice(0,1), // Keep it concise
+        ]
+      }
+      return refinedOutput;
+    }
+    
     return output!;
   }
 );
