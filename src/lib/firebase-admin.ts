@@ -1,3 +1,4 @@
+
 // src/lib/firebase-admin.ts
 import { initializeApp, getApps, cert, App } from 'firebase-admin/app';
 import { getFirestore, Firestore } from 'firebase-admin/firestore';
@@ -24,33 +25,27 @@ let db: Firestore | null = null;
  */
 export function getDb(): Firestore {
   if (db) {
-    console.log('Firestore instance already available.');
     return db;
   }
-
-  console.log('Firestore instance not found. Initializing Firebase Admin SDK...');
 
   if (getApps().length === 0) {
     const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT;
     
     if (serviceAccountJson) {
-      console.log('Service account JSON found in environment variables.');
       try {
         const serviceAccount: ServiceAccount = JSON.parse(serviceAccountJson);
-        console.log('Initializing with provided service account...');
+        console.log('Initializing Firebase Admin with service account...');
         initializeApp({
           credential: cert(serviceAccount),
         });
          console.log('Firebase Admin SDK initialized successfully with service account.');
       } catch (error: any) {
-        console.error('CRITICAL: Failed to parse or use FIREBASE_SERVICE_ACCOUNT. Error:', error.message);
-        // Fallback to default initialization to support deployed environments.
-        console.log('Falling back to default initialization...');
-        initializeApp();
-        console.log('Firebase Admin SDK initialized with default credentials.');
+        console.error('CRITICAL: Failed to parse or use FIREBASE_SERVICE_ACCOUNT. Ensure it is a valid JSON string. Error:', error.message);
+        // Do not proceed if local configuration is faulty.
+        throw new Error('Invalid Firebase service account credentials provided.');
       }
     } else {
-      console.log('No service account JSON found. Using default application credentials for a deployed environment.');
+      console.log('No service account found. Initializing with default application credentials for production environment.');
       initializeApp();
       console.log('Firebase Admin SDK initialized successfully with default credentials.');
     }
