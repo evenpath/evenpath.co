@@ -25,7 +25,7 @@ export default function Home() {
         </SectionObserver>
       ))}
       <Testimonials />
-      <Cta />
+      {/* <Cta /> CTA is removed as per user request to use chat as primary contact */}
     </main>
   );
 }

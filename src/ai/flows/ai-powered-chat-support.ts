@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI-powered chat support flow that acts as a company representative.
@@ -25,23 +26,6 @@ export type AiPoweredChatSupportOutput = z.infer<typeof AiPoweredChatSupportOutp
 
 export async function aiPoweredChatSupport(input: AiPoweredChatSupportInput): Promise<AiPoweredChatSupportOutput> {
   const result = await aiPoweredChatSupportFlow(input);
-
-  // After getting the response, check if the conversation qualifies as a lead.
-  if (input.chatHistory && input.chatHistory.length > 2) { // Check after a few exchanges
-    try {
-      const leadInfo = await qualifyLead({ chatHistory: input.chatHistory });
-      if (leadInfo.isPotentialLead) {
-        console.log('--- Qualified Lead Detected ---');
-        console.log('Reason:', leadInfo.summary);
-        console.log('Chat History:', JSON.stringify(input.chatHistory, null, 2));
-        console.log('-----------------------------');
-        // Here you would save the lead to a database like Firestore
-      }
-    } catch (error) {
-      console.error("Error qualifying lead:", error);
-    }
-  }
-
   return result;
 }
 
@@ -56,9 +40,7 @@ You are an expert in:
 - UI/UX Consulting: User research, interface design, and experience optimization.
 
 Your Mission:
-- Welcome the user and introduce EvenPath.
 - Answer questions about the company, its services (AI Automation and UI/UX), its mission, and its ethical approach.
-- If asked, provide contact information (core@evenpath.co, (+91) 8300063993).
 - After providing a response, ALWAYS suggest 2-3 relevant follow-up questions in the 'suggestedFollowUps' field to keep the conversation going. The suggestions should be concise and directly related to the last answer. If there are no logical follow-ups, return an empty array.
 - Keep responses concise, informative, and friendly. Maintain a slightly professional but approachable tone.
 

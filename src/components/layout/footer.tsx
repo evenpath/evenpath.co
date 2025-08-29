@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import Logo from '@/components/logo';
 
@@ -6,7 +7,6 @@ const Footer = () => {
     { href: '#home', label: 'HOME' },
     { href: '#about', label: 'ABOUT' },
     { href: '#services', label: 'SERVICES' },
-    { href: '#contact', label: 'CONTACT' },
   ];
 
   const legalLinks = [

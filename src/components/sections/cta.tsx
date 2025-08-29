@@ -1,3 +1,6 @@
+// This component is no longer used in the main page as per user request.
+// The chat widget is the primary method of contact.
+
 import { ArrowRight, Linkedin, Twitter } from 'lucide-react';
 import Link from 'next/link';
 import { ContactForm } from '../contact-form';
