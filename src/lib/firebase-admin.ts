@@ -1,50 +1,65 @@
-
 // src/lib/firebase-admin.ts
 import { initializeApp, getApps, cert, App } from 'firebase-admin/app';
 import { getFirestore, Firestore } from 'firebase-admin/firestore';
 
-let app: App;
-let db: Firestore;
+// Define the service account structure for type safety.
+interface ServiceAccount {
+  type: string;
+  project_id: string;
+  private_key_id: string;
+  private_key: string;
+  client_email: string;
+  client_id: string;
+  auth_uri: string;
+  token_uri: string;
+  auth_provider_x509_cert_url: string;
+  client_x509_cert_url: string;
+}
 
-const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT;
+let db: Firestore | null = null;
 
-console.log('Attempting to initialize Firebase Admin SDK...');
+/**
+ * Returns a singleton instance of the Firestore database.
+ * Initializes the Firebase Admin SDK if it hasn't been already.
+ */
+export function getDb(): Firestore {
+  if (db) {
+    console.log('Firestore instance already available.');
+    return db;
+  }
 
-if (getApps().length === 0) {
-  if (serviceAccountJson) {
-    console.log('Service account JSON found, initializing with credentials...');
-    try {
-      const serviceAccount = JSON.parse(serviceAccountJson);
-      app = initializeApp({
-        credential: cert(serviceAccount),
-      });
-      console.log('Firebase Admin SDK initialized successfully with service account.');
-    } catch (error) {
-      console.error('Failed to parse FIREBASE_SERVICE_ACCOUNT JSON:', error);
-      // Fallback to default initialization if JSON parsing fails
-      app = initializeApp();
-      console.log('Fell back to default Firebase Admin SDK initialization.');
+  console.log('Firestore instance not found. Initializing Firebase Admin SDK...');
+
+  if (getApps().length === 0) {
+    const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT;
+    
+    if (serviceAccountJson) {
+      console.log('Service account JSON found in environment variables.');
+      try {
+        const serviceAccount: ServiceAccount = JSON.parse(serviceAccountJson);
+        console.log('Initializing with provided service account...');
+        initializeApp({
+          credential: cert(serviceAccount),
+        });
+         console.log('Firebase Admin SDK initialized successfully with service account.');
+      } catch (error: any) {
+        console.error('CRITICAL: Failed to parse or use FIREBASE_SERVICE_ACCOUNT. Error:', error.message);
+        // Fallback to default initialization to support deployed environments.
+        console.log('Falling back to default initialization...');
+        initializeApp();
+        console.log('Firebase Admin SDK initialized with default credentials.');
+      }
+    } else {
+      console.log('No service account JSON found. Using default application credentials for a deployed environment.');
+      initializeApp();
+      console.log('Firebase Admin SDK initialized successfully with default credentials.');
     }
   } else {
-    console.log('No service account JSON found. Using default application credentials...');
-    // In a managed environment like App Hosting or Cloud Functions,
-    // the SDK automatically discovers credentials.
-    app = initializeApp();
-    console.log('Firebase Admin SDK initialized successfully with default credentials.');
+    console.log('Firebase app already initialized.');
   }
-} else {
-  // If an app is already initialized, use it.
-  console.log('Firebase Admin SDK already initialized.');
-  app = getApps()[0];
+
+  // Get the Firestore instance from the (now-initialized) app.
+  db = getFirestore();
+  console.log('Firestore instance obtained and cached.');
+  return db;
 }
-
-try {
-  db = getFirestore(app);
-  console.log('Firestore instance obtained successfully.');
-} catch (error) {
-    console.error('Error obtaining Firestore instance:', error);
-    // This will help diagnose if getFirestore is the point of failure.
-}
-
-
-export { db };

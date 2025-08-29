@@ -9,7 +9,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { db } from '@/lib/firebase-admin';
+import { getDb } from '@/lib/firebase-admin';
 
 const SaveChatInputSchema = z.object({
   name: z.string().describe('The name of the user.'),
@@ -42,11 +42,9 @@ const saveChatToFirestoreFlow = ai.defineFlow(
   },
   async (input) => {
     try {
+      const db = getDb();
       console.log('Attempting to save chat to Firestore for:', input.email);
-       if (!db) {
-        console.error('Firestore db instance is not available in saveChatToFirestoreFlow.');
-        throw new Error('Firestore database is not initialized.');
-      }
+
       const leadsCollection = db.collection('leads');
       const docRef = await leadsCollection.add({
         name: input.name,

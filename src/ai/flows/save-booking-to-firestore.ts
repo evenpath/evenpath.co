@@ -9,7 +9,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { db } from '@/lib/firebase-admin';
+import { getDb } from '@/lib/firebase-admin';
 
 const SaveBookingInputSchema = z.object({
   name: z.string().describe('The name of the user.'),
@@ -35,12 +35,9 @@ const saveBookingToFirestoreFlow = ai.defineFlow(
   },
   async (input) => {
     try {
+      const db = getDb();
       console.log('Attempting to save booking to Firestore for:', input.email);
-      if (!db) {
-        console.error('Firestore db instance is not available in saveBookingToFirestoreFlow.');
-        throw new Error('Firestore database is not initialized.');
-      }
-
+      
       const bookingsCollection = db.collection('bookings');
       const docRef = await bookingsCollection.add({
         name: input.name,
