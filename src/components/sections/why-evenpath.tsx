@@ -28,7 +28,7 @@ const WhyEvenPath = () => {
     <section id="why-us" className="py-32 bg-white">
       <div className="max-w-8xl mx-auto px-8 lg:px-12">
         <div className="mb-24">
-          <h2 className="text-5xl sm:text-6xl font-bold mb-8 text-blue-950 leading-tight tracking-tight max-w-6xl">
+          <h2 className="font-headline text-5xl sm:text-6xl font-bold mb-8 text-blue-950 leading-tight tracking-tight max-w-6xl">
             In a world of uneven tech adoption, choose the 
             <span className="bg-gradient-to-r from-blue-600 via-blue-500 to-emerald-500 bg-clip-text text-transparent"> path that's even</span> and efficient
           </h2>
@@ -40,8 +40,8 @@ const WhyEvenPath = () => {
               <div key={index} className="flex items-start space-x-6">
                 {point.icon}
                 <div>
-                  <h3 className="text-xl font-bold text-blue-950 mb-4 tracking-wide">{point.title}</h3>
-                  <p className="text-lg text-gray-600 font-medium leading-relaxed">{point.description}</p>
+                  <h3 className="font-headline text-xl font-bold text-blue-950 mb-4 tracking-wide">{point.title}</h3>
+                  <p className="font-body text-lg text-gray-600 leading-relaxed">{point.description}</p>
                 </div>
               </div>
             ))}
@@ -51,8 +51,8 @@ const WhyEvenPath = () => {
               <div key={index} className="flex items-start space-x-6">
                 {point.icon}
                 <div>
-                  <h3 className="text-xl font-bold text-blue-950 mb-4 tracking-wide">{point.title}</h3>
-                  <p className="text-lg text-gray-600 font-medium leading-relaxed">{point.description}</p>
+                  <h3 className="font-headline text-xl font-bold text-blue-950 mb-4 tracking-wide">{point.title}</h3>
+                  <p className="font-body text-lg text-gray-600 leading-relaxed">{point.description}</p>
                 </div>
               </div>
             ))}

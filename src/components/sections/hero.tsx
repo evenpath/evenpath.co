@@ -14,7 +14,7 @@ const Hero = () => {
       <div className="relative z-10 max-w-6xl mx-auto px-8 lg:px-12 text-center">
         {/* Main headline with better alignment */}
         <div className="mb-12">
-          <h1 className="text-6xl sm:text-7xl lg:text-8xl font-bold leading-tight tracking-tight">
+          <h1 className="font-headline text-6xl sm:text-7xl lg:text-8xl font-bold leading-tight tracking-tight">
             <div className="bg-gradient-to-r from-blue-600 via-blue-500 to-emerald-500 bg-clip-text text-transparent">
               Automate. Optimize.
             </div>
@@ -29,7 +29,7 @@ const Hero = () => {
         
         {/* Subheadline with better spacing */}
         <div className="mb-12">
-          <h2 className="text-xl sm:text-2xl lg:text-3xl font-medium text-gray-700 leading-relaxed max-w-4xl mx-auto">
+          <h2 className="font-body text-xl sm:text-2xl lg:text-3xl text-gray-700 leading-relaxed max-w-4xl mx-auto">
             Transform your business with precision-built AI solutions and intelligent design systems that deliver measurable results
           </h2>
         </div>
@@ -46,8 +46,8 @@ const Hero = () => {
         </div>
         
         {/* Fun startup tagline */}
-        <div className="text-sm text-gray-500 font-medium">
-          Building the future, one smart solution at a time
+        <div className="text-sm text-gray-500">
+            Building the future, one smart solution at a time
         </div>
       </div>
       

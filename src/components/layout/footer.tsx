@@ -20,7 +20,7 @@ const Footer = () => {
         <Link href="/" className="relative mb-8 lg:mb-0">
             <div className="text-3xl font-bold tracking-wide relative">
               <span className="text-blue-950">Even</span>
-              <span className="bg-gradient-to-r from-blue-600 via-blue-500 to-emerald-500 bg-clip-text text-transparent animate-pulse">
+              <span className="bg-gradient-to-r from-blue-600 via-blue-500 to-emerald-500 bg-clip-text text-transparent">
                 Path
               </span>
               <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-blue-600 to-emerald-500 animate-pulse"></div>
