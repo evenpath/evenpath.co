@@ -11,7 +11,7 @@ const Hero = () => {
       </div>
       
       {/* Main hero content */}
-      <div className="relative z-10 max-w-6xl mx-auto px-8 lg:px-12 text-center">
+      <div className="relative z-10 max-w-6xl mx-auto px-8 lg:px-12 text-center pt-24">
         {/* Main headline with better alignment */}
         <div className="mb-12">
           <h1 className="font-headline text-6xl sm:text-7xl lg:text-8xl font-bold leading-tight tracking-tight">
@@ -29,7 +29,7 @@ const Hero = () => {
         
         {/* Subheadline with better spacing */}
         <div className="mb-12">
-          <h2 className="font-body text-lg sm:text-xl lg:text-2xl text-gray-700 leading-relaxed max-w-4xl mx-auto">
+          <h2 className="font-body text-lg sm:text-xl text-gray-700 leading-relaxed max-w-4xl mx-auto">
             Transform your business with precision-built AI solutions and intelligent design systems that deliver measurable results
           </h2>
         </div>
