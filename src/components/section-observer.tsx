@@ -48,11 +48,6 @@ const SectionObserver: React.FC<SectionObserverProps> = ({
     };
   }, [question, setActiveContextualQuestion]);
 
-  // Add a specific contextual question for the contact section
-  if (sectionId === 'cta' || sectionId === 'why-evenpath') {
-    question = "Schedule a consultation call";
-  }
-
   return <div ref={ref} id={sectionId}>{children}</div>;
 };
 
