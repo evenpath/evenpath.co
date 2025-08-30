@@ -110,8 +110,9 @@ export default function SchedulingDialog() {
 
   const generateTimeSlots = () => {
     const slots = [];
-    for (let i = 9; i <= 17; i++) {
-        if (i !== 12) {
+    // 9 AM to 5 PM (17:00)
+    for (let i = 9; i < 17; i++) {
+        if (i !== 12) { // Exclude 12 PM
             slots.push(`${i}:00`);
             slots.push(`${i}:30`);
         }
@@ -130,15 +131,15 @@ export default function SchedulingDialog() {
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[800px] p-0">
         {step === 'schedule' && (
-            <div className="md:grid md:grid-cols-2">
-                <div className="p-8">
+            <div className="flex flex-col md:grid md:grid-cols-2">
+                <div className="p-6 md:p-8">
                     <DialogHeader>
                         <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">Schedule a Consultation</DialogTitle>
                         <DialogDescription className="text-gray-600">
                             Select a date that works best for you.
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="py-8 flex justify-center">
+                    <div className="py-4 md:py-8 flex justify-center">
                         <Calendar
                             mode="single"
                             selected={selectedDate}
@@ -148,10 +149,10 @@ export default function SchedulingDialog() {
                         />
                     </div>
                 </div>
-                <div className="p-8 bg-gray-50 md:border-l border-gray-200 flex flex-col">
+                <div className="p-6 md:p-8 bg-gray-50 border-t md:border-t-0 md:border-l border-gray-200 flex flex-col">
                     <h3 className="font-semibold text-lg mb-4 text-gray-800">Available Times</h3>
                     {selectedDate ? (
-                        <div className="flex-1 grid grid-cols-2 gap-3 overflow-y-auto pr-2 max-h-[200px] md:max-h-full">
+                        <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 gap-3 overflow-y-auto pr-2 max-h-[180px] md:max-h-full">
                         {timeSlots.map((time) => (
                             <Button
                             key={time}
@@ -169,9 +170,9 @@ export default function SchedulingDialog() {
                             Please select a date first.
                         </div>
                     )}
-                    <DialogFooter className="mt-6 pt-6 border-t border-gray-200">
-                        <Button onClick={() => handleOpenChange(false)} variant="ghost">Cancel</Button>
-                        <Button onClick={handleNextStep} disabled={!selectedDate || !selectedTime} className="bg-gray-900 hover:bg-gray-800 text-white group">
+                    <DialogFooter className="mt-6 pt-6 border-t border-gray-200 sm:justify-between">
+                        <Button onClick={() => handleOpenChange(false)} variant="ghost" className="w-full sm:w-auto">Cancel</Button>
+                        <Button onClick={handleNextStep} disabled={!selectedDate || !selectedTime} className="bg-gray-900 hover:bg-gray-800 text-white group w-full sm:w-auto">
                             Next
                             <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                         </Button>
