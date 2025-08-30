@@ -1,7 +1,7 @@
 // src/components/scheduling-dialog.tsx
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -11,33 +11,66 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useSchedulingStore } from '@/hooks/use-scheduling-store';
 import { useToast } from '@/hooks/use-toast';
-import { Clock, ArrowRight, User, Mail, PartyPopper, Calendar as CalendarIcon } from 'lucide-react';
-import { add, format } from 'date-fns';
+import {
+  Clock,
+  ArrowRight,
+  User,
+  Mail,
+  PartyPopper,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
+import {
+  add,
+  format,
+  startOfWeek,
+  eachDayOfInterval,
+  isToday,
+  isPast,
+  isSameDay,
+  addDays,
+  subDays,
+} from 'date-fns';
 import { saveBookingToFirestore } from '@/ai/flows/save-booking-to-firestore';
-import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { cn } from '@/lib/utils';
 
 type Step = 'schedule' | 'details' | 'confirmed';
 
+const timeSlots = {
+    Morning: ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30'],
+    Afternoon: ['13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30'],
+    Evening: [], // No evening slots for now
+  };
+  
+
 export default function SchedulingDialog() {
   const { isOpen, setIsOpen } = useSchedulingStore();
   const [step, setStep] = useState<Step>('schedule');
+  const [currentDate, setCurrentDate] = useState(new Date()); // For week navigation
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [userInfo, setUserInfo] = useState({ name: '', email: '' });
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
-
+  
   const today = new Date();
-  today.setHours(0, 0, 0, 0); // Set to start of day
+  today.setHours(0, 0, 0, 0);
+
+  const weekStartsOn = 1; // Monday
+
+  const week = useMemo(() => {
+    const start = startOfWeek(currentDate, { weekStartsOn });
+    const end = addDays(start, 6);
+    return eachDayOfInterval({ start, end });
+  }, [currentDate]);
 
   const resetState = () => {
     setStep('schedule');
+    setCurrentDate(new Date());
     setSelectedDate(new Date());
     setSelectedTime(null);
     setUserInfo({ name: '', email: '' });
@@ -47,19 +80,26 @@ export default function SchedulingDialog() {
   const handleOpenChange = (open: boolean) => {
     setIsOpen(open);
     if (!open) {
-      // Delay reset to allow closing animation to finish
       setTimeout(resetState, 300);
     }
   }
 
-  const handleDateSelect = (date: Date | undefined) => {
-    if (!date) return;
+  const handleDateSelect = (date: Date) => {
+    if (isPast(date) && !isToday(date)) return;
     setSelectedDate(date);
     setSelectedTime(null);
   };
 
   const handleTimeSelect = (time: string) => {
     setSelectedTime(time);
+  };
+  
+  const goToNextWeek = () => {
+    setCurrentDate(addDays(currentDate, 7));
+  };
+  
+  const goToPreviousWeek = () => {
+    setCurrentDate(subDays(currentDate, 7));
   };
 
   const handleNextStep = () => {
@@ -83,9 +123,11 @@ export default function SchedulingDialog() {
       });
       return;
     }
+    if (!selectedDate || !selectedTime) return;
+
     setIsLoading(true);
     try {
-      const bookingDateTime = add(selectedDate!, { hours: parseInt(selectedTime!.split(':')[0]), minutes: parseInt(selectedTime!.split(':')[1]) });
+      const bookingDateTime = add(selectedDate, { hours: parseInt(selectedTime!.split(':')[0]), minutes: parseInt(selectedTime!.split(':')[1]) });
       
       const result = await saveBookingToFirestore({
         name: userInfo.name,
@@ -110,19 +152,6 @@ export default function SchedulingDialog() {
         setIsLoading(false);
     }
   };
-
-  const generateTimeSlots = () => {
-    const slots = [];
-    // 9 AM to 5 PM (17:00)
-    for (let i = 9; i < 17; i++) {
-        if (i !== 12) { // Exclude 12 PM
-            slots.push(`${i}:00`);
-            slots.push(`${i}:30`);
-        }
-    }
-    return slots;
-  };
-  const timeSlots = generateTimeSlots();
   
   const getBookingDateTimeFormatted = () => {
     if (!selectedDate || !selectedTime) return '';
@@ -132,64 +161,72 @@ export default function SchedulingDialog() {
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md p-0">
+      <DialogContent className="sm:max-w-[600px] p-0">
         {step === 'schedule' && (
             <div className="flex flex-col">
-                <div className="p-6 pb-2">
+                <div className="p-6">
                     <DialogHeader>
                         <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">Schedule a Consultation</DialogTitle>
                         <DialogDescription className="text-gray-600">
-                           Select a date and time for your call.
+                           Select a date and time for your call. All times are in your local timezone.
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="py-4 space-y-4">
-                        <Label>Date</Label>
-                         <Popover>
-                            <PopoverTrigger asChild>
-                            <Button
-                                variant={"outline"}
+                </div>
+                <div className='px-6'>
+                    <div className="flex items-center justify-between mb-4">
+                        <Button variant="ghost" size="icon" onClick={goToPreviousWeek}>
+                            <ChevronLeft className="h-5 w-5" />
+                        </Button>
+                        <h3 className="font-semibold text-md text-gray-800">
+                           {format(currentDate, "MMMM yyyy")}
+                        </h3>
+                        <Button variant="ghost" size="icon" onClick={goToNextWeek}>
+                            <ChevronRight className="h-5 w-5" />
+                        </Button>
+                    </div>
+                    <div className="grid grid-cols-7 gap-1">
+                        {week.map(day => (
+                            <button 
+                                key={day.toString()} 
+                                onClick={() => handleDateSelect(day)}
+                                disabled={isPast(day) && !isSameDay(day, today)}
                                 className={cn(
-                                "w-full justify-start text-left font-normal",
-                                !selectedDate && "text-muted-foreground"
+                                    "text-center p-2 rounded-lg transition-colors",
+                                    "disabled:opacity-50 disabled:cursor-not-allowed",
+                                    !isPast(day) || isSameDay(day, today) ? "hover:bg-gray-100" : "",
+                                    selectedDate && isSameDay(day, selectedDate) && "bg-gray-900 text-white hover:bg-gray-800"
                                 )}
                             >
-                                <CalendarIcon className="mr-2 h-4 w-4" />
-                                {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
-                            </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0">
-                            <Calendar
-                                mode="single"
-                                selected={selectedDate}
-                                onSelect={handleDateSelect}
-                                disabled={(date) => date < today || date.getDay() === 0 || date.getDay() === 6}
-                                initialFocus
-                            />
-                            </PopoverContent>
-                        </Popover>
+                                <p className="text-xs font-medium text-gray-500 group-hover:text-gray-700">{format(day, 'E')}</p>
+                                <p className="text-lg font-semibold mt-1">{format(day, 'd')}</p>
+                            </button>
+                        ))}
                     </div>
                 </div>
-                <div className="p-6 pt-2 bg-gray-50 border-t border-gray-200 flex flex-col">
-                    <h3 className="font-semibold text-md mb-4 text-gray-800">Available Times for <br/> <span className="text-blue-600">{selectedDate ? format(selectedDate, "MMMM do, yyyy") : "your selected date"}</span></h3>
-                    {selectedDate ? (
-                        <div className="flex-1 grid grid-cols-3 gap-3 overflow-y-auto pr-2 max-h-[160px]">
-                        {timeSlots.map((time) => (
-                            <Button
-                            key={time}
-                            variant={selectedTime === time ? 'default' : 'outline'}
-                            className="w-full justify-center items-center gap-1 text-xs h-9"
-                            onClick={() => handleTimeSelect(time)}
-                            >
-                            <Clock size={12} />
-                            {format(add(new Date(), { hours: parseInt(time.split(':')[0]), minutes: parseInt(time.split(':')[1]) }), "h:mm a")}
-                            </Button>
-                        ))}
-                        </div>
-                    ) : (
-                        <div className="flex-1 flex items-center justify-center text-gray-500 text-sm">
-                            Please select a date first.
-                        </div>
-                    )}
+                
+                <div className="p-6 pt-4 mt-2 bg-gray-50/70 border-t border-gray-200 flex flex-col max-h-[300px] overflow-y-auto">
+                    {Object.entries(timeSlots).map(([period, slots]) => (
+                        slots.length > 0 && (
+                             <div key={period} className="mb-4">
+                                <h4 className="font-semibold text-md mb-3 text-gray-800">{period}</h4>
+                                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                                {slots.map((time) => (
+                                    <Button
+                                        key={time}
+                                        variant={selectedTime === time ? 'default' : 'outline'}
+                                        className={cn(
+                                            "w-full justify-center items-center h-10 transition-colors",
+                                            selectedTime === time && "bg-gray-900 text-white hover:bg-gray-800"
+                                        )}
+                                        onClick={() => handleTimeSelect(time)}
+                                        >
+                                        {format(add(new Date(), { hours: parseInt(time.split(':')[0]), minutes: parseInt(time.split(':')[1]) }), "h:mm a")}
+                                    </Button>
+                                ))}
+                                </div>
+                            </div>
+                        )
+                    ))}
                 </div>
                  <DialogFooter className="p-6 pt-4 border-t border-gray-100 sm:justify-between w-full flex-row">
                     <Button onClick={() => handleOpenChange(false)} variant="ghost" className="w-full sm:w-auto">Cancel</Button>
