@@ -234,7 +234,7 @@ function ChatContent({ onScheduleClick }: { onScheduleClick: () => void }) {
               disabled={isLoading || stage === 'finished'}
               type={stage === 'collectingInfo' && userInfo.name ? 'email' : 'text'}
             />
-            <Button type="submit" size="icon" className={cn("h-10 w-10 rounded-lg bg-gray-900 hover:bg-gray-800 transition-colors duration-200", "disabled:opacity-50 disabled:cursor-not-allowed")} disabled={isLoading || !input.trim() || stage === 'finished'}>
+            <Button type="submit" size="icon" className={cn("h-10 w-10 rounded-lg bg-gray-900 hover:bg-gray-800 transition-colors duration-200 shrink-0", "disabled:opacity-50 disabled:cursor-not-allowed")} disabled={isLoading || !input.trim() || stage === 'finished'}>
               <Send className="h-4 w-4 text-white" />
               <span className="sr-only">Send</span>
             </Button>
@@ -257,19 +257,13 @@ export default function ChatWidget() {
 
   const isMobile = useIsMobile();
   const { setIsOpen: setIsSchedulingOpen } = useSchedulingStore();
-  const [isWidgetOpen, setIsWidgetOpen] = useState(false);
 
   useEffect(() => {
-    setIsWidgetOpen(isOpen);
     if (isOpen && prompt) {
       setActiveContextualQuestion(prompt);
       setPrompt(null);
     }
   }, [isOpen, prompt, setPrompt, setActiveContextualQuestion]);
-
-  const handleToggleWidget = () => {
-    setIsOpen(!isWidgetOpen);
-  };
 
   const openScheduling = () => {
     setIsOpen(false);
@@ -295,20 +289,12 @@ export default function ChatWidget() {
     }
     return <Bot className="h-5 w-5 text-gray-600" />;
   }
-
+  
   if (isMobile) {
     return (
       <>
         <div className="fixed top-4 right-4 z-50">
-          <Button
-            onClick={() => setIsOpen(true)}
-            variant="default"
-            size="icon"
-            className="h-14 w-14 rounded-full bg-gray-900 shadow-lg text-white hover:bg-gray-800"
-          >
-            <MessageSquare size={28}/>
-            <span className="sr-only">Chat with us</span>
-          </Button>
+           {/* This button is part of the header for mobile, not duplicated here */}
         </div>
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
           <SheetContent className="w-full h-full flex flex-col p-0 border-l-0" side="right">
@@ -322,7 +308,7 @@ export default function ChatWidget() {
                   <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
                 </div>
               </SheetTitle>
-              <SheetClose />
+              <SheetClose className="h-8 w-8 rounded-full flex items-center justify-center -mr-2" />
             </SheetHeader>
             <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
               <ChatContent onScheduleClick={openScheduling} />
@@ -336,12 +322,13 @@ export default function ChatWidget() {
   // Desktop Floating Widget
   return (
     <>
-      <div className="fixed bottom-6 right-6 z-50">
+      {/* Contextual Question Bubble */}
+      <div className="fixed bottom-24 right-6 z-50">
         <button
           onClick={() => handleContextualQuestion(activeContextualQuestion)}
           className={cn(
             "group flex items-center gap-3 rounded-full bg-white pl-4 pr-5 py-3 shadow-lg hover:shadow-xl transition-all duration-300 ease-in-out",
-            activeContextualQuestion && !isWidgetOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
+            activeContextualQuestion && !isOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
           )}
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200 transition-colors">
@@ -352,8 +339,9 @@ export default function ChatWidget() {
         </button>
       </div>
 
-      <div className={cn("fixed top-6 right-6 z-50 transition-transform duration-300 ease-in-out", isWidgetOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none")}>
-        <Card className="w-[400px] h-[calc(100vh-3rem)] max-h-[700px] flex flex-col shadow-2xl rounded-2xl overflow-hidden border">
+      {/* Floating Chat Window */}
+      <div className={cn("fixed bottom-24 right-6 z-50 transition-transform duration-300 ease-in-out", isOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none")}>
+        <Card className="w-[400px] h-[calc(100vh-8rem)] max-h-[600px] flex flex-col shadow-2xl rounded-2xl overflow-hidden border">
           <CardHeader className="p-4 border-b bg-white flex flex-row items-center justify-between">
             <CardTitle className='flex items-center gap-3 text-lg font-semibold text-gray-900'>
               <div className="h-8 w-8 rounded-lg bg-gray-900 flex items-center justify-center">
@@ -364,7 +352,7 @@ export default function ChatWidget() {
                 <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
               </div>
             </CardTitle>
-            <Button variant="ghost" size="icon" onClick={handleToggleWidget} className="h-8 w-8">
+            <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="h-8 w-8">
               <X className="h-4 w-4" />
             </Button>
           </CardHeader>
@@ -374,13 +362,14 @@ export default function ChatWidget() {
         </Card>
       </div>
       
-      <div className={cn("fixed top-6 right-6 z-50 transition-all duration-300 ease-out", isWidgetOpen ? "opacity-0 pointer-events-none" : "opacity-100")}>
+       {/* Main Toggle Button */}
+      <div className="fixed bottom-6 right-6 z-50">
           <Button
-            onClick={handleToggleWidget}
+            onClick={() => setIsOpen(!isOpen)}
             className="h-14 w-14 rounded-lg bg-gray-900 hover:bg-gray-800 shadow-lg flex items-center justify-center"
             size="icon"
           >
-            <MessageSquare className="h-7 w-7 text-white" />
+            {isOpen ? <X className="h-7 w-7 text-white" /> : <MessageSquare className="h-7 w-7 text-white" />}
           </Button>
       </div>
     </>

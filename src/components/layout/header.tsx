@@ -6,6 +6,7 @@ import { Menu, X, MessageSquare } from 'lucide-react';
 import Logo from '@/components/logo';
 import { useChatStore } from '@/hooks/use-chat-store';
 import { Button } from '../ui/button';
+import { cn } from '@/lib/utils';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -71,8 +72,7 @@ const Header = () => {
       </div>
 
       {/* Mobile Menu Panel */}
-      {isMenuOpen && (
-        <div className="lg:hidden bg-white">
+      <div className={cn("lg:hidden bg-white border-b border-gray-100", isMenuOpen ? "block" : "hidden")}>
           <div className="px-8 py-6">
             <div className="space-y-4 mb-6">
               {navLinks.map((link) => (
@@ -80,12 +80,9 @@ const Header = () => {
               ))}
             </div>
           </div>
-        </div>
-      )}
+      </div>
     </header>
   );
 };
 
 export default Header;
-
-    
