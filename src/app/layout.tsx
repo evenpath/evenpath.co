@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     siteName: 'EvenPath AI',
     images: [
       {
-        url: 'https://picsum.photos/1200/630', // A more professional placeholder
+        url: '/social-preview.png', // Updated to use local placeholder
         width: 1200,
         height: 630,
         alt: 'EvenPath AI expert consulting for strategy, product, and design.',
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'EvenPath AI: AI Strategy, Product Management & UI/UX Consulting',
     description: 'Supercharge your business with expert consulting in AI strategy, product management, and user experience design from EvenPath AI.',
-    images: ['https://picsum.photos/1200/630'], // Matching the Open Graph image
+    images: ['/social-preview.png'], // Updated to use local placeholder
   },
 };
 
