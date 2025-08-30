@@ -9,6 +9,7 @@ import ChatWidget from '@/components/chat-widget';
 import SchedulingDialog from '@/components/scheduling-dialog';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://evenpath.co'),
   title: 'EvenPath AI: AI Strategy, Product Management & UI/UX Consulting',
   description:
     'EvenPath AI delivers expert consulting in AI strategy, product management, and UI/UX design. We build intelligent automation and data-driven applications to accelerate business growth.',
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
     siteName: 'EvenPath AI',
     images: [
       {
-        url: '/social-preview.png', // Updated to use local placeholder
+        url: '/social-preview.png',
         width: 1200,
         height: 630,
         alt: 'EvenPath AI expert consulting for strategy, product, and design.',
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'EvenPath AI: AI Strategy, Product Management & UI/UX Consulting',
     description: 'Supercharge your business with expert consulting in AI strategy, product management, and user experience design from EvenPath AI.',
-    images: ['/social-preview.png'], // Updated to use local placeholder
+    images: ['/social-preview.png'], 
   },
 };
 
