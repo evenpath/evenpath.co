@@ -1,4 +1,4 @@
-
+// src/components/chat-widget.tsx
 'use client';
 
 import { useState, useRef, useEffect, type FormEvent } from 'react';
@@ -29,7 +29,7 @@ const initialWelcomeMessage: Message = {
   suggestedFollowUps: [
     "What services do you offer?",
     "Tell me about your company",
-    "How can I contact you?",
+    "How can I schedule a call?",
   ],
 };
 
@@ -352,28 +352,26 @@ export default function ChatWidget() {
         </button>
       </div>
 
-      <div className={cn("fixed top-6 right-6 z-50", !isWidgetOpen && "pointer-events-none")}>
-        <div className={cn("transition-all duration-300 ease-out", isWidgetOpen ? "opacity-100" : "opacity-0 -translate-y-2")}>
-          <Card className="w-[400px] h-[600px] flex flex-col shadow-2xl rounded-2xl overflow-hidden">
-            <CardHeader className="p-4 border-b bg-white flex flex-row items-center justify-between">
-              <CardTitle className='flex items-center gap-3 text-lg font-semibold text-gray-900'>
-                <div className="h-8 w-8 rounded-lg bg-gray-900 flex items-center justify-center">
-                  <Bot className="h-4 w-4 text-white" />
-                </div>
-                <div className="flex flex-col items-start">
-                  <span>Support Assistant</span>
-                  <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
-                </div>
-              </CardTitle>
-              <Button variant="ghost" size="icon" onClick={handleToggleWidget} className="h-8 w-8">
-                <X className="h-4 w-4" />
-              </Button>
-            </CardHeader>
-            <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
-              <ChatContent onScheduleClick={openScheduling} />
-            </div>
-          </Card>
-        </div>
+      <div className={cn("fixed top-6 right-6 z-50 transition-transform duration-300 ease-in-out", isWidgetOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none")}>
+        <Card className="w-[400px] h-[calc(100vh-3rem)] max-h-[700px] flex flex-col shadow-2xl rounded-2xl overflow-hidden border">
+          <CardHeader className="p-4 border-b bg-white flex flex-row items-center justify-between">
+            <CardTitle className='flex items-center gap-3 text-lg font-semibold text-gray-900'>
+              <div className="h-8 w-8 rounded-lg bg-gray-900 flex items-center justify-center">
+                <Bot className="h-4 w-4 text-white" />
+              </div>
+              <div className="flex flex-col items-start">
+                <span>Support Assistant</span>
+                <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
+              </div>
+            </CardTitle>
+            <Button variant="ghost" size="icon" onClick={handleToggleWidget} className="h-8 w-8">
+              <X className="h-4 w-4" />
+            </Button>
+          </CardHeader>
+          <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
+            <ChatContent onScheduleClick={openScheduling} />
+          </div>
+        </Card>
       </div>
       
       <div className={cn("fixed top-6 right-6 z-50 transition-all duration-300 ease-out", isWidgetOpen ? "opacity-0 pointer-events-none" : "opacity-100")}>
@@ -388,5 +386,3 @@ export default function ChatWidget() {
     </>
   );
 }
-
-    
