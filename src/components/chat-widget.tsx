@@ -168,31 +168,19 @@ function ChatContent({ onScheduleClick }: { onScheduleClick: () => void }) {
       <ScrollArea className="flex-1" ref={scrollAreaRef}>
         <div className="p-6 space-y-6">
           {messages.map((message, index) => (
-            <div key={index} className='animate-in fade-in-0 slide-in-from-bottom-2 duration-500'>
-              <div className={cn('flex items-start gap-3', message.role === 'user' && 'justify-end')}>
-                {message.role === 'assistant' && (
-                  <Avatar className="h-8 w-8 border border-gray-200 bg-white mt-1">
-                    <AvatarFallback className='bg-gray-900 text-white'><Bot className='h-4 w-4' /></AvatarFallback>
-                  </Avatar>
-                )}
-                <div className={cn('px-4 py-3 rounded-lg max-w-[85%] sm:max-w-[calc(100%-4rem)] leading-relaxed break-words', message.role === 'user' ? 'bg-gray-900 text-white rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm border border-gray-200')}>
-                  <p className="text-sm">{message.content}</p>
-                </div>
-                {message.role === 'user' && (
-                  <Avatar className="h-8 w-8 border border-gray-200 bg-white mt-1">
-                    <AvatarFallback className='bg-gray-100'><User size={16} className="text-gray-600" /></AvatarFallback>
-                  </Avatar>
-                )}
+            <div key={index} className={cn('flex items-start gap-3 w-full animate-in fade-in-0 slide-in-from-bottom-2 duration-500', message.role === 'user' && 'justify-end')}>
+              {message.role === 'assistant' && (
+                <Avatar className="h-8 w-8 border border-gray-200 bg-white mt-1 shrink-0">
+                  <AvatarFallback className='bg-gray-900 text-white'><Bot className='h-4 w-4' /></AvatarFallback>
+                </Avatar>
+              )}
+              <div className={cn('px-4 py-3 rounded-lg max-w-[85%] leading-relaxed', message.role === 'user' ? 'bg-gray-900 text-white rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm border border-gray-200')}>
+                 <p className="text-sm max-w-full break-words">{message.content}</p>
               </div>
-              {message.role === 'assistant' && message.suggestedFollowUps && message.suggestedFollowUps.length > 0 && !isLoading && index === messages.length - 1 && (
-                <div className="flex flex-wrap items-start gap-2 pt-4 pl-11">
-                  {message.suggestedFollowUps.map((q) => (
-                    <Button key={q} variant="outline" size="sm" className="text-left h-auto py-2 px-3 text-xs bg-white hover:bg-gray-50 border-gray-200 text-gray-700 rounded-md transition-colors" onClick={() => handleSuggestedQuestion(q)}>
-                      {q}
-                      <ArrowRight className="ml-1 h-3 w-3" />
-                    </Button>
-                  ))}
-                </div>
+              {message.role === 'user' && (
+                <Avatar className="h-8 w-8 border border-gray-200 bg-white mt-1 shrink-0">
+                  <AvatarFallback className='bg-gray-100'><User size={16} className="text-gray-600" /></AvatarFallback>
+                </Avatar>
               )}
             </div>
           ))}
