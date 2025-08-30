@@ -58,11 +58,11 @@ const Header = () => {
           <div className="flex items-center">
                <Button
                 onClick={() => setIsOpen(true)}
-                variant="ghost"
+                variant="outline"
                 size="icon"
-                className="lg:hidden text-gray-600 hover:text-blue-950 hover:bg-gray-100"
+                className="lg:hidden h-10 w-10 rounded-full bg-slate-100 border-slate-200 text-gray-600 hover:text-blue-950 hover:bg-slate-200"
               >
-                <MessageSquare size={24}/>
+                <MessageSquare size={20}/>
                 <span className="sr-only">Chat with us</span>
               </Button>
           </div>

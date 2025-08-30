@@ -175,7 +175,7 @@ function ChatContent({ onScheduleClick }: { onScheduleClick: () => void }) {
                     <AvatarFallback className='bg-gray-900 text-white'><Bot className='h-4 w-4' /></AvatarFallback>
                   </Avatar>
                 )}
-                <div className={cn('px-4 py-3 rounded-lg max-w-sm leading-relaxed', message.role === 'user' ? 'bg-gray-900 text-white rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm border border-gray-200')}>
+                <div className={cn('px-4 py-3 rounded-lg max-w-[85%] sm:max-w-sm leading-relaxed', message.role === 'user' ? 'bg-gray-900 text-white rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm border border-gray-200')}>
                   <p className="text-sm">{message.content}</p>
                 </div>
                 {message.role === 'user' && (
@@ -272,20 +272,20 @@ export default function ChatWidget() {
   const [isWidgetOpen, setIsWidgetOpen] = useState(false);
 
   useEffect(() => {
-    if (isOpen) {
-      setIsWidgetOpen(true);
-      if (prompt) {
-        setActiveContextualQuestion(prompt);
-        setPrompt(null);
-      }
-    } else {
-        setIsWidgetOpen(false);
+    // Sync external state (isOpen) with internal state (isWidgetOpen)
+    setIsWidgetOpen(isOpen);
+    
+    // When the chat is opened via an external trigger (like the hero button)
+    if (isOpen && prompt) {
+      setActiveContextualQuestion(prompt);
+      setPrompt(null);
     }
   }, [isOpen, prompt, setPrompt, setActiveContextualQuestion]);
 
   const handleToggleWidget = () => {
+    // This function now controls both states, ensuring they are in sync
     setIsOpen(!isWidgetOpen);
-  }
+  };
 
   const openScheduling = () => {
     setIsSchedulingOpen(true);
@@ -313,53 +313,53 @@ export default function ChatWidget() {
   // Mobile view uses a Sheet
   if (isMobile) {
     return (
-      <>
-        <Sheet open={isOpen} onOpenChange={setIsOpen}>
-          <SheetContent className="w-full max-w-md flex flex-col p-0 border-l border-gray-200" side="right">
-            <SheetHeader className="p-4 border-b bg-white flex flex-row items-center justify-between">
-              <SheetTitle className='flex items-center gap-3 text-lg font-semibold text-gray-900'>
-                <div className="h-8 w-8 rounded-lg bg-gray-900 flex items-center justify-center">
-                  <Bot className="h-4 w-4 text-white" />
-                </div>
-                <div className="flex flex-col items-start">
-                  <span>Support Assistant</span>
-                  <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
-                </div>
-              </SheetTitle>
-                 <SheetClose asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <X className="h-4 w-4" />
-                    </Button>
-                </SheetClose>
-            </SheetHeader>
-            <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
-              <ChatContent onScheduleClick={openScheduling} />
-            </div>
-          </SheetContent>
-        </Sheet>
-      </>
+      <Sheet open={isOpen} onOpenChange={setIsOpen}>
+        <SheetContent className="w-full h-full flex flex-col p-0 border-l-0" side="right">
+          <SheetHeader className="p-4 border-b bg-white flex flex-row items-center justify-between">
+            <SheetTitle className='flex items-center gap-3 text-lg font-semibold text-gray-900'>
+              <div className="h-8 w-8 rounded-lg bg-gray-900 flex items-center justify-center">
+                <Bot className="h-4 w-4 text-white" />
+              </div>
+              <div className="flex flex-col items-start">
+                <span>Support Assistant</span>
+                <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
+              </div>
+            </SheetTitle>
+               <SheetClose asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                      <X className="h-4 w-4" />
+                  </Button>
+              </SheetClose>
+          </SheetHeader>
+          <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
+            <ChatContent onScheduleClick={openScheduling} />
+          </div>
+        </SheetContent>
+      </Sheet>
     );
   }
 
   // Desktop Floating Widget
   return (
     <>
-        <div
-            className={cn(
-                "fixed bottom-6 right-6 z-50 transition-all duration-300 ease-in-out",
-                activeContextualQuestion && !isWidgetOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
-            )}
-            >
-             <button
-                onClick={() => handleContextualQuestion(activeContextualQuestion)}
-                className="group flex items-center gap-3 rounded-full bg-white pl-3 pr-4 py-2.5 shadow-lg hover:shadow-xl transition-shadow duration-300 ease-in-out"
-            >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200 transition-colors">
-                    {getContextualIcon(activeContextualQuestion)}
-                </span>
-                <span className="text-gray-800 font-medium text-sm">{activeContextualQuestion}</span>
-                <ArrowRight className="h-4 w-4 text-gray-500 group-hover:translate-x-0.5 transition-transform" />
-            </button>
+        <div className="fixed bottom-6 right-6 z-50">
+            <div
+                className={cn(
+                    "transition-all duration-300 ease-in-out",
+                    activeContextualQuestion && !isWidgetOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
+                )}
+                >
+                <button
+                    onClick={() => handleContextualQuestion(activeContextualQuestion)}
+                    className="group flex items-center gap-3 rounded-full bg-white pl-3 pr-4 py-2.5 shadow-lg hover:shadow-xl transition-shadow duration-300 ease-in-out"
+                >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200 transition-colors">
+                        {getContextualIcon(activeContextualQuestion)}
+                    </span>
+                    <span className="text-gray-800 font-medium text-sm">{activeContextualQuestion}</span>
+                    <ArrowRight className="h-4 w-4 text-gray-500 group-hover:translate-x-0.5 transition-transform" />
+                </button>
+            </div>
         </div>
 
         <div className="fixed top-6 right-6 z-50">
@@ -388,15 +388,13 @@ export default function ChatWidget() {
             <div className={cn("absolute top-0 right-0 transition-all duration-300 ease-out", !isWidgetOpen ? "opacity-100" : "opacity-0 pointer-events-none")}>
                 <Button
                     onClick={handleToggleWidget}
-                    className="h-16 w-16 rounded-full bg-gray-900 hover:bg-gray-800 shadow-lg"
+                    className="h-14 w-14 rounded-full bg-gray-900 hover:bg-gray-800 shadow-lg flex items-center justify-center"
                     size="icon"
                 >
-                    <MessageSquare className="h-8 w-8 text-white" />
+                    <MessageSquare className="h-7 w-7 text-white" />
                 </Button>
             </div>
         </div>
     </>
   );
 }
-
-    
