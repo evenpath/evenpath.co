@@ -1,3 +1,4 @@
+
 // src/components/chat-widget.tsx
 'use client';
 
@@ -176,6 +177,15 @@ function ChatContent({ onScheduleClick }: { onScheduleClick: () => void }) {
               )}
               <div className={cn('px-4 py-3 rounded-lg max-w-[85%] leading-relaxed', message.role === 'user' ? 'bg-gray-900 text-white rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm border border-gray-200')}>
                  <p className="text-sm max-w-full break-words">{message.content}</p>
+                 {message.role === 'assistant' && message.suggestedFollowUps && message.suggestedFollowUps.length > 0 && !isLoading && (
+                   <div className="mt-4 flex flex-col items-start gap-2">
+                     {message.suggestedFollowUps.map((q, i) => (
+                        <button key={i} onClick={() => handleSuggestedQuestion(q)} className="text-xs text-left font-medium text-blue-600 bg-blue-50/70 hover:bg-blue-100 px-3 py-1.5 rounded-md transition-colors">
+                            {q}
+                        </button>
+                     ))}
+                   </div>
+                 )}
               </div>
               {message.role === 'user' && (
                 <Avatar className="h-8 w-8 border border-gray-200 bg-white mt-1 shrink-0">
@@ -204,6 +214,14 @@ function ChatContent({ onScheduleClick }: { onScheduleClick: () => void }) {
         </div>
       </ScrollArea>
       <div className="bg-white border-t border-gray-200">
+         {stage === 'chatting' && (
+             <div className="p-4 border-b border-gray-200">
+                <Button onClick={onScheduleClick} variant="outline" className="w-full h-11 text-base font-semibold group">
+                     <Calendar className="mr-2 h-4 w-4 text-gray-600 group-hover:text-gray-800" />
+                    Schedule a discovery call
+                </Button>
+            </div>
+         )}
         <div className="p-4">
           <form onSubmit={handleSubmit} className="flex items-center gap-3">
             <Input
@@ -296,7 +314,11 @@ export default function ChatWidget() {
                   <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
                 </div>
               </SheetTitle>
-              <SheetClose className="h-8 w-8 rounded-full flex items-center justify-center -mr-2" />
+              <SheetClose asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full flex items-center justify-center -mr-2" >
+                    <X className="h-4 w-4" />
+                </Button>
+              </SheetClose>
             </SheetHeader>
             <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
               <ChatContent onScheduleClick={openScheduling} />
