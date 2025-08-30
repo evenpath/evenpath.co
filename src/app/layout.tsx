@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     siteName: 'EvenPath AI',
     images: [
       {
-        url: '/social-preview.png',
+        url: 'https://evenpath.co/social-preview.png',
         width: 1200,
         height: 630,
         alt: 'EvenPath AI expert consulting for strategy, product, and design.',
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'EvenPath AI: AI Strategy, Product Management & UI/UX Consulting',
     description: 'Supercharge your business with expert consulting in AI strategy, product management, and user experience design from EvenPath AI.',
-    images: ['/social-preview.png'], 
+    images: ['https://evenpath.co/social-preview.png'], 
   },
 };
 
