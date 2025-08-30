@@ -272,9 +272,7 @@ export default function ChatWidget() {
   };
 
   const openScheduling = () => {
-    // Close the chat widget first
     setIsOpen(false);
-    // Then open the scheduling dialog after a short delay to allow animations to complete
     setTimeout(() => {
         setIsSchedulingOpen(true);
     }, 300);
@@ -298,27 +296,40 @@ export default function ChatWidget() {
     return <Bot className="h-5 w-5 text-gray-600" />;
   }
 
-  // Mobile view uses a Sheet
   if (isMobile) {
     return (
-      <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        <SheetContent className="w-full h-full flex flex-col p-0 border-l-0" side="right">
-          <SheetHeader className="p-4 border-b bg-white flex flex-row items-center justify-between">
-            <SheetTitle className='flex items-center gap-3 text-lg font-semibold text-gray-900'>
-              <div className="h-8 w-8 rounded-lg bg-gray-900 flex items-center justify-center">
-                <Bot className="h-4 w-4 text-white" />
-              </div>
-              <div className="flex flex-col items-start">
-                <span>Support Assistant</span>
-                <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
-              </div>
-            </SheetTitle>
-          </SheetHeader>
-          <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
-            <ChatContent onScheduleClick={openScheduling} />
-          </div>
-        </SheetContent>
-      </Sheet>
+      <>
+        <div className="fixed top-4 right-4 z-50">
+          <Button
+            onClick={() => setIsOpen(true)}
+            variant="default"
+            size="icon"
+            className="h-14 w-14 rounded-full bg-gray-900 shadow-lg text-white hover:bg-gray-800"
+          >
+            <MessageSquare size={28}/>
+            <span className="sr-only">Chat with us</span>
+          </Button>
+        </div>
+        <Sheet open={isOpen} onOpenChange={setIsOpen}>
+          <SheetContent className="w-full h-full flex flex-col p-0 border-l-0" side="right">
+            <SheetHeader className="p-4 border-b bg-white flex flex-row items-center justify-between">
+              <SheetTitle className='flex items-center gap-3 text-lg font-semibold text-gray-900'>
+                <div className="h-8 w-8 rounded-lg bg-gray-900 flex items-center justify-center">
+                  <Bot className="h-4 w-4 text-white" />
+                </div>
+                <div className="flex flex-col items-start">
+                  <span>Support Assistant</span>
+                  <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
+                </div>
+              </SheetTitle>
+              <SheetClose />
+            </SheetHeader>
+            <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
+              <ChatContent onScheduleClick={openScheduling} />
+            </div>
+          </SheetContent>
+        </Sheet>
+      </>
     );
   }
 
@@ -340,22 +351,6 @@ export default function ChatWidget() {
           <ArrowRight className="h-4 w-4 text-gray-500 group-hover:translate-x-0.5 transition-transform" />
         </button>
       </div>
-
-      <div className={cn("fixed top-6 right-6 z-50 transition-all duration-300 ease-out", !isWidgetOpen && "opacity-0 pointer-events-none translate-y-2")}>
-        <Button
-          onClick={handleToggleWidget}
-          className="h-14 w-14 rounded-lg bg-gray-900 hover:bg-gray-800 shadow-lg flex items-center justify-center"
-          size="icon"
-        >
-          <X className="h-7 w-7 text-white" />
-        </Button>
-      </div>
-
-
-      <div className={cn("fixed top-6 right-6 z-50 transition-all duration-300 ease-out", isWidgetOpen ? "opacity-0" : "opacity-100")}>
-        <Card className="w-[400px] h-0 overflow-hidden" />
-      </div>
-
 
       <div className={cn("fixed top-6 right-6 z-50", !isWidgetOpen && "pointer-events-none")}>
         <div className={cn("transition-all duration-300 ease-out", isWidgetOpen ? "opacity-100" : "opacity-0 -translate-y-2")}>
@@ -379,8 +374,9 @@ export default function ChatWidget() {
             </div>
           </Card>
         </div>
-
-        <div className={cn("absolute top-0 right-0 transition-all duration-300 ease-out", !isWidgetOpen ? "opacity-100" : "opacity-0 pointer-events-none")}>
+      </div>
+      
+      <div className={cn("fixed top-6 right-6 z-50 transition-all duration-300 ease-out", isWidgetOpen ? "opacity-0 pointer-events-none" : "opacity-100")}>
           <Button
             onClick={handleToggleWidget}
             className="h-14 w-14 rounded-lg bg-gray-900 hover:bg-gray-800 shadow-lg flex items-center justify-center"
@@ -388,8 +384,9 @@ export default function ChatWidget() {
           >
             <MessageSquare className="h-7 w-7 text-white" />
           </Button>
-        </div>
       </div>
     </>
   );
 }
+
+    

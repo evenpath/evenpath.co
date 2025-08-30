@@ -60,9 +60,9 @@ const Header = () => {
                 onClick={() => setIsOpen(true)}
                 variant="outline"
                 size="icon"
-                className="h-10 w-10 rounded-full bg-slate-100 border-slate-200 text-gray-600 hover:text-blue-950 hover:bg-slate-200"
+                className="h-12 w-12 rounded-full bg-slate-100 border-slate-200 text-gray-600 hover:text-blue-950 hover:bg-slate-200"
               >
-                <MessageSquare size={20}/>
+                <MessageSquare size={24}/>
                 <span className="sr-only">Chat with us</span>
               </Button>
           </div>
@@ -87,3 +87,5 @@ const Header = () => {
 };
 
 export default Header;
+
+    
