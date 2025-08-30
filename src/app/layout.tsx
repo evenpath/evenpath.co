@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
@@ -5,30 +6,31 @@ import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import ChatWidget from '@/components/chat-widget';
-import SchedulingDialog from '@/components/scheduling-dialog'; // Import the new component
-import { SchedulingProvider } from '@/hooks/use-scheduling-store'; // Assuming a provider for the store
+import SchedulingDialog from '@/components/scheduling-dialog';
 
 export const metadata: Metadata = {
-  title: 'EvenPath AI: AI-First Consulting for Automation & UX',
+  title: 'EvenPath AI: AI Strategy, Product Management & UI/UX Consulting',
   description:
-    'EvenPath AI supercharges businesses with AI-powered automation and expert UI/UX design. Streamline operations, reduce costs, and elevate user experiences to pave your path to innovation.',
-  keywords: ['AI consulting', 'UI/UX design', 'business automation', 'AI solutions', 'process optimization', 'user experience', 'fintech AI', 'startup consulting'],
+    'EvenPath AI delivers expert consulting in AI strategy, product management, and UI/UX design. We build intelligent automation and data-driven applications to accelerate business growth.',
+  keywords: ['AI consulting', 'UI/UX design', 'product management', 'business automation', 'AI strategy', 'intelligent automation', 'enterprise AI', 'product roadmapping', 'agile project management', 'user experience', 'startup consulting'],
   authors: [{ name: 'The EvenPath Team', url: 'https://evenpath.co' }],
+  creator: 'The EvenPath Team',
+  publisher: 'EvenPath',
   robots: {
     index: true,
     follow: true,
   },
   openGraph: {
-    title: 'EvenPath AI: AI-First Consulting for Automation & UX',
-    description: 'Pave Your Path to Innovation with AI-Powered Solutions. We blend cutting-edge AI automation with expert UI/UX design to streamline your business and elevate user experiences.',
+    title: 'EvenPath AI: AI Strategy, Product Management & UI/UX Consulting',
+    description: 'We integrate AI strategy, data-driven product management, and expert UI/UX design to build solutions that deliver measurable business results.',
     url: 'https://evenpath.co',
     siteName: 'EvenPath AI',
     images: [
       {
-        url: 'https://picsum.photos/1200/630?grayscale', // Replace with your actual OG image URL
+        url: 'https://picsum.photos/1200/630', // A more professional placeholder
         width: 1200,
         height: 630,
-        alt: 'EvenPath AI services for automation and design.',
+        alt: 'EvenPath AI expert consulting for strategy, product, and design.',
       },
     ],
     locale: 'en_US',
@@ -36,9 +38,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'EvenPath AI: AI-First Consulting for Automation & UX',
-    description: 'Supercharge your business with AI automation and expert UI/UX design from EvenPath AI.',
-    images: ['https://picsum.photos/1200/630?grayscale'], // Replace with your actual Twitter card image URL
+    title: 'EvenPath AI: AI Strategy, Product Management & UI/UX Consulting',
+    description: 'Supercharge your business with expert consulting in AI strategy, product management, and user experience design from EvenPath AI.',
+    images: ['https://picsum.photos/1200/630'], // Matching the Open Graph image
   },
 };
 
@@ -67,12 +69,12 @@ export default function RootLayout({
           'min-h-screen bg-background text-foreground font-body antialiased'
         )}
       >
-        <Header />
-        {children}
-        <Footer />
-        <ChatWidget />
-        <SchedulingDialog />
-        <Toaster />
+          <Header />
+          {children}
+          <Footer />
+          <ChatWidget />
+          <SchedulingDialog />
+          <Toaster />
       </body>
     </html>
   );
