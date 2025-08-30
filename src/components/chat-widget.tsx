@@ -175,7 +175,7 @@ function ChatContent({ onScheduleClick }: { onScheduleClick: () => void }) {
                     <AvatarFallback className='bg-gray-900 text-white'><Bot className='h-4 w-4' /></AvatarFallback>
                   </Avatar>
                 )}
-                <div className={cn('px-4 py-3 rounded-lg max-w-[85%] sm:max-w-[calc(100%-4rem)] leading-relaxed', message.role === 'user' ? 'bg-gray-900 text-white rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm border border-gray-200')}>
+                <div className={cn('px-4 py-3 rounded-lg max-w-[85%] sm:max-w-[calc(100%-4rem)] leading-relaxed break-words', message.role === 'user' ? 'bg-gray-900 text-white rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm border border-gray-200')}>
                   <p className="text-sm">{message.content}</p>
                 </div>
                 {message.role === 'user' && (
@@ -375,5 +375,3 @@ export default function ChatWidget() {
     </>
   );
 }
-
-    
