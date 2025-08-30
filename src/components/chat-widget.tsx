@@ -216,18 +216,6 @@ function ChatContent({ onScheduleClick }: { onScheduleClick: () => void }) {
         </div>
       </ScrollArea>
       <div className="bg-white border-t border-gray-200">
-        {stage === 'chatting' && (
-          <div className="p-4 border-b border-gray-100">
-            <Button
-              variant="outline"
-              className="w-full h-auto py-3 bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-800"
-              onClick={onScheduleClick}
-            >
-              <Calendar className="mr-2 h-4 w-4" />
-              Schedule a discovery call
-            </Button>
-          </div>
-        )}
         <div className="p-4">
           <form onSubmit={handleSubmit} className="flex items-center gap-3">
             <Input
@@ -356,7 +344,7 @@ export default function ChatWidget() {
       <div className={cn("fixed top-6 right-6 z-50 transition-all duration-300 ease-out", !isWidgetOpen && "opacity-0 pointer-events-none translate-y-2")}>
         <Button
           onClick={handleToggleWidget}
-          className="h-14 w-14 rounded-full bg-gray-900 hover:bg-gray-800 shadow-lg flex items-center justify-center"
+          className="h-14 w-14 rounded-lg bg-gray-900 hover:bg-gray-800 shadow-lg flex items-center justify-center"
           size="icon"
         >
           <X className="h-7 w-7 text-white" />
@@ -395,7 +383,7 @@ export default function ChatWidget() {
         <div className={cn("absolute top-0 right-0 transition-all duration-300 ease-out", !isWidgetOpen ? "opacity-100" : "opacity-0 pointer-events-none")}>
           <Button
             onClick={handleToggleWidget}
-            className="h-14 w-14 rounded-full bg-gray-900 hover:bg-gray-800 shadow-lg flex items-center justify-center"
+            className="h-14 w-14 rounded-lg bg-gray-900 hover:bg-gray-800 shadow-lg flex items-center justify-center"
             size="icon"
           >
             <MessageSquare className="h-7 w-7 text-white" />

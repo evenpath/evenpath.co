@@ -55,12 +55,12 @@ const Header = () => {
           </div>
 
           {/* Chat button for mobile */}
-          <div className="flex items-center">
+          <div className="flex items-center lg:hidden">
                <Button
                 onClick={() => setIsOpen(true)}
                 variant="outline"
                 size="icon"
-                className="lg:hidden h-10 w-10 rounded-full bg-slate-100 border-slate-200 text-gray-600 hover:text-blue-950 hover:bg-slate-200"
+                className="h-10 w-10 rounded-full bg-slate-100 border-slate-200 text-gray-600 hover:text-blue-950 hover:bg-slate-200"
               >
                 <MessageSquare size={20}/>
                 <span className="sr-only">Chat with us</span>
@@ -72,7 +72,7 @@ const Header = () => {
 
       {/* Mobile Menu Panel */}
       {isMenuOpen && (
-        <div className="lg:hidden bg-white border-t border-slate-100">
+        <div className="lg:hidden bg-white">
           <div className="px-8 py-6">
             <div className="space-y-4 mb-6">
               {navLinks.map((link) => (
