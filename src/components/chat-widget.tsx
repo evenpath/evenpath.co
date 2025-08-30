@@ -272,10 +272,7 @@ export default function ChatWidget() {
   const [isWidgetOpen, setIsWidgetOpen] = useState(false);
 
   useEffect(() => {
-    // Sync external state (isOpen) with internal state (isWidgetOpen)
     setIsWidgetOpen(isOpen);
-
-    // When the chat is opened via an external trigger (like the hero button)
     if (isOpen && prompt) {
       setActiveContextualQuestion(prompt);
       setPrompt(null);
@@ -283,13 +280,16 @@ export default function ChatWidget() {
   }, [isOpen, prompt, setPrompt, setActiveContextualQuestion]);
 
   const handleToggleWidget = () => {
-    // This function now controls both states, ensuring they are in sync
     setIsOpen(!isWidgetOpen);
   };
 
   const openScheduling = () => {
-    setIsSchedulingOpen(true);
+    // Close the chat widget first
     setIsOpen(false);
+    // Then open the scheduling dialog after a short delay to allow animations to complete
+    setTimeout(() => {
+        setIsSchedulingOpen(true);
+    }, 300);
   }
 
   const handleContextualQuestion = (question: string | null) => {
@@ -405,5 +405,3 @@ export default function ChatWidget() {
     </>
   );
 }
-
-    
