@@ -11,7 +11,7 @@ import SectionObserver from '@/components/section-observer';
 const sections = [
   { id: 'about', component: <About />, question: "What's the founding story of EvenPath?" },
   { id: 'services', component: <Services />, question: "Which service is right for a company like mine?" },
-  { id: 'why-evenpath', component: <WhyEvenPath />, question: "Schedule a consultation call" },
+  { id: 'why-evenpath', component: <WhyEvenPath />, question: "Why should I choose EvenPath?" },
   { id: 'stats', component: <Stats />, question: "What do these stats mean for my business?" },
 ]
 
