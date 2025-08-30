@@ -44,12 +44,12 @@ function ChatContent({ onScheduleClick }: { onScheduleClick: () => void }) {
 
   useEffect(() => {
     if (activeContextualQuestion) {
-        if (activeContextualQuestion.toLowerCase().includes('schedule')) {
-            onScheduleClick();
-        } else {
-            handleSendMessage(activeContextualQuestion);
-        }
-        setActiveContextualQuestion(null);
+      if (activeContextualQuestion.toLowerCase().includes('schedule')) {
+        onScheduleClick();
+      } else {
+        handleSendMessage(activeContextualQuestion);
+      }
+      setActiveContextualQuestion(null);
     }
   }, [activeContextualQuestion, setActiveContextualQuestion, onScheduleClick]);
 
@@ -175,7 +175,7 @@ function ChatContent({ onScheduleClick }: { onScheduleClick: () => void }) {
                     <AvatarFallback className='bg-gray-900 text-white'><Bot className='h-4 w-4' /></AvatarFallback>
                   </Avatar>
                 )}
-                <div className={cn('px-4 py-3 rounded-lg max-w-[85%] sm:max-w-sm leading-relaxed', message.role === 'user' ? 'bg-gray-900 text-white rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm border border-gray-200')}>
+                <div className={cn('px-4 py-3 rounded-lg max-w-[85%] sm:max-w-[calc(100%-4rem)] leading-relaxed', message.role === 'user' ? 'bg-gray-900 text-white rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm border border-gray-200')}>
                   <p className="text-sm">{message.content}</p>
                 </div>
                 {message.role === 'user' && (
@@ -217,17 +217,17 @@ function ChatContent({ onScheduleClick }: { onScheduleClick: () => void }) {
       </ScrollArea>
       <div className="bg-white border-t border-gray-200">
         {stage === 'chatting' && (
-           <div className="p-4 border-b border-gray-100">
-             <Button 
-               variant="outline" 
-               className="w-full h-auto py-3 bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-800"
-               onClick={onScheduleClick}
-             >
-               <Calendar className="mr-2 h-4 w-4"/>
-               Schedule a discovery call
-             </Button>
-           </div>
-         )}
+          <div className="p-4 border-b border-gray-100">
+            <Button
+              variant="outline"
+              className="w-full h-auto py-3 bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-800"
+              onClick={onScheduleClick}
+            >
+              <Calendar className="mr-2 h-4 w-4" />
+              Schedule a discovery call
+            </Button>
+          </div>
+        )}
         <div className="p-4">
           <form onSubmit={handleSubmit} className="flex items-center gap-3">
             <Input
@@ -235,11 +235,11 @@ function ChatContent({ onScheduleClick }: { onScheduleClick: () => void }) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={
-                  stage === 'collectingInfo' 
+                stage === 'collectingInfo'
                   ? (!userInfo.name ? "Your name..." : "Your email...")
                   : stage === 'finished'
-                  ? "The chat has ended."
-                  : "Type your message..."
+                    ? "The chat has ended."
+                    : "Type your message..."
               }
               autoComplete="off"
               className="h-10 text-sm rounded-lg border-gray-300 focus-visible:ring-1 focus-visible:ring-gray-900 focus-visible:border-gray-900"
@@ -274,7 +274,7 @@ export default function ChatWidget() {
   useEffect(() => {
     // Sync external state (isOpen) with internal state (isWidgetOpen)
     setIsWidgetOpen(isOpen);
-    
+
     // When the chat is opened via an external trigger (like the hero button)
     if (isOpen && prompt) {
       setActiveContextualQuestion(prompt);
@@ -295,19 +295,19 @@ export default function ChatWidget() {
   const handleContextualQuestion = (question: string | null) => {
     if (!question) return;
     if (question.toLowerCase().includes('schedule')) {
-        openScheduling();
+      openScheduling();
     } else {
-        setIsOpen(true);
-        setActiveContextualQuestion(question);
+      setIsOpen(true);
+      setActiveContextualQuestion(question);
     }
   };
 
   const getContextualIcon = (question: string | null) => {
-      if (!question) return <Bot className="h-5 w-5 text-gray-600" />;
-      if (question.toLowerCase().includes('schedule')) {
-        return <Calendar className="h-5 w-5 text-gray-600" />;
-      }
-      return <Bot className="h-5 w-5 text-gray-600" />;
+    if (!question) return <Bot className="h-5 w-5 text-gray-600" />;
+    if (question.toLowerCase().includes('schedule')) {
+      return <Calendar className="h-5 w-5 text-gray-600" />;
+    }
+    return <Bot className="h-5 w-5 text-gray-600" />;
   }
 
   // Mobile view uses a Sheet
@@ -325,11 +325,6 @@ export default function ChatWidget() {
                 <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
               </div>
             </SheetTitle>
-               <SheetClose asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8">
-                      <X className="h-4 w-4" />
-                  </Button>
-              </SheetClose>
           </SheetHeader>
           <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
             <ChatContent onScheduleClick={openScheduling} />
@@ -342,59 +337,73 @@ export default function ChatWidget() {
   // Desktop Floating Widget
   return (
     <>
-        <div className="fixed bottom-6 right-6 z-50">
-            <div
-                className={cn(
-                    "transition-all duration-300 ease-in-out",
-                    activeContextualQuestion && !isWidgetOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
-                )}
-                >
-                <button
-                    onClick={() => handleContextualQuestion(activeContextualQuestion)}
-                    className="group flex items-center gap-3 rounded-full bg-white pl-3 pr-4 py-2.5 shadow-lg hover:shadow-xl transition-shadow duration-300 ease-in-out"
-                >
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200 transition-colors">
-                        {getContextualIcon(activeContextualQuestion)}
-                    </span>
-                    <span className="text-gray-800 font-medium text-sm">{activeContextualQuestion}</span>
-                    <ArrowRight className="h-4 w-4 text-gray-500 group-hover:translate-x-0.5 transition-transform" />
-                </button>
+      <div className="fixed bottom-6 right-6 z-50">
+        <button
+          onClick={() => handleContextualQuestion(activeContextualQuestion)}
+          className={cn(
+            "group flex items-center gap-3 rounded-full bg-white pl-4 pr-5 py-3 shadow-lg hover:shadow-xl transition-all duration-300 ease-in-out",
+            activeContextualQuestion && !isWidgetOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
+          )}
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200 transition-colors">
+            {getContextualIcon(activeContextualQuestion)}
+          </span>
+          <span className="text-gray-800 font-medium text-sm">{activeContextualQuestion}</span>
+          <ArrowRight className="h-4 w-4 text-gray-500 group-hover:translate-x-0.5 transition-transform" />
+        </button>
+      </div>
+
+      <div className={cn("fixed top-6 right-6 z-50 transition-all duration-300 ease-out", !isWidgetOpen && "opacity-0 pointer-events-none translate-y-2")}>
+        <Button
+          onClick={handleToggleWidget}
+          className="h-14 w-14 rounded-full bg-gray-900 hover:bg-gray-800 shadow-lg flex items-center justify-center"
+          size="icon"
+        >
+          <X className="h-7 w-7 text-white" />
+        </Button>
+      </div>
+
+
+      <div className={cn("fixed top-6 right-6 z-50 transition-all duration-300 ease-out", isWidgetOpen ? "opacity-0" : "opacity-100")}>
+        <Card className="w-[400px] h-0 overflow-hidden" />
+      </div>
+
+
+      <div className={cn("fixed top-6 right-6 z-50", !isWidgetOpen && "pointer-events-none")}>
+        <div className={cn("transition-all duration-300 ease-out", isWidgetOpen ? "opacity-100" : "opacity-0 -translate-y-2")}>
+          <Card className="w-[400px] h-[600px] flex flex-col shadow-2xl rounded-2xl overflow-hidden">
+            <CardHeader className="p-4 border-b bg-white flex flex-row items-center justify-between">
+              <CardTitle className='flex items-center gap-3 text-lg font-semibold text-gray-900'>
+                <div className="h-8 w-8 rounded-lg bg-gray-900 flex items-center justify-center">
+                  <Bot className="h-4 w-4 text-white" />
+                </div>
+                <div className="flex flex-col items-start">
+                  <span>Support Assistant</span>
+                  <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
+                </div>
+              </CardTitle>
+              <Button variant="ghost" size="icon" onClick={handleToggleWidget} className="h-8 w-8">
+                <X className="h-4 w-4" />
+              </Button>
+            </CardHeader>
+            <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
+              <ChatContent onScheduleClick={openScheduling} />
             </div>
+          </Card>
         </div>
 
-        <div className="fixed top-6 right-6 z-50">
-            <div className={cn("transition-all duration-300 ease-out", isWidgetOpen ? "opacity-100" : "opacity-0 pointer-events-none -translate-y-2")}>
-                <Card className="w-[400px] h-[600px] flex flex-col shadow-2xl rounded-2xl overflow-hidden">
-                    <CardHeader className="p-4 border-b bg-white flex flex-row items-center justify-between">
-                        <CardTitle className='flex items-center gap-3 text-lg font-semibold text-gray-900'>
-                            <div className="h-8 w-8 rounded-lg bg-gray-900 flex items-center justify-center">
-                                <Bot className="h-4 w-4 text-white" />
-                            </div>
-                            <div className="flex flex-col items-start">
-                                <span>Support Assistant</span>
-                                <span className="text-xs text-gray-500 font-normal">Typically responds instantly</span>
-                            </div>
-                        </CardTitle>
-                        <Button variant="ghost" size="icon" onClick={handleToggleWidget} className="h-8 w-8">
-                            <X className="h-4 w-4" />
-                        </Button>
-                    </CardHeader>
-                    <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
-                        <ChatContent onScheduleClick={openScheduling} />
-                    </div>
-                </Card>
-            </div>
-            
-            <div className={cn("absolute top-0 right-0 transition-all duration-300 ease-out", !isWidgetOpen ? "opacity-100" : "opacity-0 pointer-events-none")}>
-                <Button
-                    onClick={handleToggleWidget}
-                    className="h-14 w-14 rounded-full bg-gray-900 hover:bg-gray-800 shadow-lg flex items-center justify-center"
-                    size="icon"
-                >
-                    <MessageSquare className="h-7 w-7 text-white" />
-                </Button>
-            </div>
+        <div className={cn("absolute top-0 right-0 transition-all duration-300 ease-out", !isWidgetOpen ? "opacity-100" : "opacity-0 pointer-events-none")}>
+          <Button
+            onClick={handleToggleWidget}
+            className="h-14 w-14 rounded-full bg-gray-900 hover:bg-gray-800 shadow-lg flex items-center justify-center"
+            size="icon"
+          >
+            <MessageSquare className="h-7 w-7 text-white" />
+          </Button>
         </div>
+      </div>
     </>
   );
 }
+
+    
