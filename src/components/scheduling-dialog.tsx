@@ -41,9 +41,9 @@ import { cn } from '@/lib/utils';
 type Step = 'schedule' | 'details' | 'confirmed';
 
 const timeSlots = {
-    Morning: ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30'],
-    Afternoon: ['13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30'],
-    Evening: [], // No evening slots for now
+    Morning: ['10:00', '10:30', '11:00', '11:30', '12:00', '12:30'],
+    Afternoon: ['14:00', '14:30', '15:00', '15:30', '16:00', '16:30'],
+    Evening: [],
   };
   
 
@@ -99,6 +99,8 @@ export default function SchedulingDialog() {
   };
   
   const goToPreviousWeek = () => {
+    const firstDayOfCurrentWeek = startOfWeek(currentDate, { weekStartsOn });
+    if (isPast(subDays(firstDayOfCurrentWeek, 1))) return;
     setCurrentDate(subDays(currentDate, 7));
   };
 
@@ -174,7 +176,7 @@ export default function SchedulingDialog() {
                 </div>
                 <div className='px-6'>
                     <div className="flex items-center justify-between mb-4">
-                        <Button variant="ghost" size="icon" onClick={goToPreviousWeek}>
+                        <Button variant="ghost" size="icon" onClick={goToPreviousWeek} disabled={isPast(subDays(startOfWeek(currentDate, {weekStartsOn}), 1))}>
                             <ChevronLeft className="h-5 w-5" />
                         </Button>
                         <h3 className="font-semibold text-md text-gray-800">
@@ -189,10 +191,10 @@ export default function SchedulingDialog() {
                             <button 
                                 key={day.toString()} 
                                 onClick={() => handleDateSelect(day)}
-                                disabled={isPast(day) && !isSameDay(day, today)}
+                                disabled={(isPast(day) && !isSameDay(day, today)) || day.getDay() === 0 || day.getDay() === 6}
                                 className={cn(
                                     "text-center p-2 rounded-lg transition-colors",
-                                    "disabled:opacity-50 disabled:cursor-not-allowed",
+                                    "disabled:opacity-40 disabled:cursor-not-allowed",
                                     !isPast(day) || isSameDay(day, today) ? "hover:bg-gray-100" : "",
                                     selectedDate && isSameDay(day, selectedDate) && "bg-gray-900 text-white hover:bg-gray-800"
                                 )}
@@ -207,7 +209,7 @@ export default function SchedulingDialog() {
                 <div className="p-6 pt-4 mt-2 bg-gray-50/70 border-t border-gray-200 flex flex-col max-h-[300px] overflow-y-auto">
                     {Object.entries(timeSlots).map(([period, slots]) => (
                         slots.length > 0 && (
-                             <div key={period} className="mb-4">
+                             <div key={period} className="mb-4 last:mb-0">
                                 <h4 className="font-semibold text-md mb-3 text-gray-800">{period}</h4>
                                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                                 {slots.map((time) => (
@@ -220,7 +222,7 @@ export default function SchedulingDialog() {
                                         )}
                                         onClick={() => handleTimeSelect(time)}
                                         >
-                                        {format(add(new Date(), { hours: parseInt(time.split(':')[0]), minutes: parseInt(time.split(':')[1]) }), "h:mm a")}
+                                        {format(new Date(`1970-01-01T${time}:00`), "h:mm a")}
                                     </Button>
                                 ))}
                                 </div>
