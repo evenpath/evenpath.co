@@ -17,7 +17,7 @@ import { Label } from '@/components/ui/label';
 import { useSchedulingStore } from '@/hooks/use-scheduling-store';
 import { useToast } from '@/hooks/use-toast';
 import { Clock, ArrowRight, User, Mail, PartyPopper, Calendar as CalendarIcon } from 'lucide-react';
-import { add, format, addDays } from 'date-fns';
+import { add, format } from 'date-fns';
 import { saveBookingToFirestore } from '@/ai/flows/save-booking-to-firestore';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { cn } from '@/lib/utils';
@@ -34,7 +34,7 @@ export default function SchedulingDialog() {
   const { toast } = useToast();
 
   const today = new Date();
-  const twoWeeksFromNow = addDays(today, 14);
+  today.setHours(0, 0, 0, 0); // Set to start of day
 
   const resetState = () => {
     setStep('schedule');
@@ -54,9 +54,6 @@ export default function SchedulingDialog() {
 
   const handleDateSelect = (date: Date | undefined) => {
     if (!date) return;
-    if (date < new Date(new Date().setDate(new Date().getDate() - 1))) {
-      return;
-    }
     setSelectedDate(date);
     setSelectedTime(null);
   };
@@ -135,75 +132,72 @@ export default function SchedulingDialog() {
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[425px] md:max-w-[800px] p-0">
+      <DialogContent className="sm:max-w-md p-0">
         {step === 'schedule' && (
-            <div className="flex flex-col md:grid md:grid-cols-2">
-                <div className="p-6 md:p-8 flex flex-col">
+            <div className="flex flex-col">
+                <div className="p-6 pb-2">
                     <DialogHeader>
                         <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">Schedule a Consultation</DialogTitle>
                         <DialogDescription className="text-gray-600">
-                            Select a date in the next 2 weeks.
+                           Select a date and time for your call.
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="py-4 flex justify-center">
-                        <Calendar
-                            mode="single"
-                            selected={selectedDate}
-                            onSelect={handleDateSelect}
-                            disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() - 1)) || date.getDay() === 0 || date.getDay() === 6}
-                            fromDate={today}
-                            toDate={twoWeeksFromNow}
-                            className="rounded-md"
-                        />
-                    </div>
-                     <div className="mt-auto pt-4 border-t border-gray-100">
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button variant="outline" className="w-full text-gray-600">
-                            Need a different date?
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0">
-                          <Calendar
-                            mode="single"
-                            selected={selectedDate}
-                            onSelect={handleDateSelect}
-                            disabled={(date) => date < twoWeeksFromNow || date.getDay() === 0 || date.getDay() === 6}
-                            initialFocus
-                          />
-                        </PopoverContent>
-                      </Popover>
+                    <div className="py-4 space-y-4">
+                        <Label>Date</Label>
+                         <Popover>
+                            <PopoverTrigger asChild>
+                            <Button
+                                variant={"outline"}
+                                className={cn(
+                                "w-full justify-start text-left font-normal",
+                                !selectedDate && "text-muted-foreground"
+                                )}
+                            >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
+                            </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0">
+                            <Calendar
+                                mode="single"
+                                selected={selectedDate}
+                                onSelect={handleDateSelect}
+                                disabled={(date) => date < today || date.getDay() === 0 || date.getDay() === 6}
+                                initialFocus
+                            />
+                            </PopoverContent>
+                        </Popover>
                     </div>
                 </div>
-                <div className="p-6 md:p-8 bg-gray-50 border-t md:border-t-0 md:border-l border-gray-200 flex flex-col">
-                    <h3 className="font-semibold text-lg mb-4 text-gray-800">Available Times for <br/> <span className="text-blue-600">{selectedDate ? format(selectedDate, "MMMM do, yyyy") : "your selected date"}</span></h3>
+                <div className="p-6 pt-2 bg-gray-50 border-t border-gray-200 flex flex-col">
+                    <h3 className="font-semibold text-md mb-4 text-gray-800">Available Times for <br/> <span className="text-blue-600">{selectedDate ? format(selectedDate, "MMMM do, yyyy") : "your selected date"}</span></h3>
                     {selectedDate ? (
-                        <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 gap-3 overflow-y-auto pr-2 max-h-[180px] md:max-h-full">
+                        <div className="flex-1 grid grid-cols-3 gap-3 overflow-y-auto pr-2 max-h-[160px]">
                         {timeSlots.map((time) => (
                             <Button
                             key={time}
                             variant={selectedTime === time ? 'default' : 'outline'}
-                            className="w-full justify-center items-center gap-2"
+                            className="w-full justify-center items-center gap-1 text-xs h-9"
                             onClick={() => handleTimeSelect(time)}
                             >
-                            <Clock size={14} />
+                            <Clock size={12} />
                             {format(add(new Date(), { hours: parseInt(time.split(':')[0]), minutes: parseInt(time.split(':')[1]) }), "h:mm a")}
                             </Button>
                         ))}
                         </div>
                     ) : (
-                        <div className="flex-1 flex items-center justify-center text-gray-500">
+                        <div className="flex-1 flex items-center justify-center text-gray-500 text-sm">
                             Please select a date first.
                         </div>
                     )}
-                    <DialogFooter className="mt-6 pt-6 border-t border-gray-200 sm:justify-between w-full">
-                        <Button onClick={() => handleOpenChange(false)} variant="ghost" className="w-full sm:w-auto">Cancel</Button>
-                        <Button onClick={handleNextStep} disabled={!selectedDate || !selectedTime} className="bg-gray-900 hover:bg-gray-800 text-white group w-full sm:w-auto">
-                            Next
-                            <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                        </Button>
-                    </DialogFooter>
                 </div>
+                 <DialogFooter className="p-6 pt-4 border-t border-gray-100 sm:justify-between w-full flex-row">
+                    <Button onClick={() => handleOpenChange(false)} variant="ghost" className="w-full sm:w-auto">Cancel</Button>
+                    <Button onClick={handleNextStep} disabled={!selectedDate || !selectedTime} className="bg-gray-900 hover:bg-gray-800 text-white group w-full sm:w-auto">
+                        Next
+                        <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                    </Button>
+                </DialogFooter>
             </div>
         )}
         {step === 'details' && (
