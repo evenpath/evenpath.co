@@ -8,8 +8,7 @@ const Testimonials = () => {
                     <div className="text-center">
                         <h2 className="font-headline text-4xl sm:text-5xl font-bold text-blue-950 mb-8">Our Vision</h2>
                         <blockquote className="font-body text-2xl sm:text-3xl text-gray-700 leading-relaxed mb-8">
-                            &quot;We believe every business deserves access to intelligent automation and beautiful design - 
-                            not just the Fortune 500s.&quot;
+                            &quot;We believe every business deserves AI that actually works - thoughtfully implemented, strategically aligned, and built to drive real results.&quot;
                         </blockquote>
                         <cite className="font-body text-lg text-gray-600 font-semibold not-italic">
                             — The EvenPath Team

@@ -15,7 +15,7 @@ const About = () => {
                 We're a fresh AI consulting startup with big dreams and even bigger ambitions. Founded on the belief that technology should make life easier, not more complicated.
               </p>
               <p>
-                Our team comes from diverse backgrounds in tech, design, and business - all united by one mission: helping businesses thrive with smart automation and killer user experiences.
+                Our team brings battle-tested expertise from Fortune 500 companies, top-tier investment banks, leading consulting firms, and high-growth YC-backed startups - all united by one mission: helping businesses thrive with smart automation and exceptional user experiences.
               </p>
             </div>
             <div className="space-y-8 text-xl leading-relaxed font-body text-gray-700">

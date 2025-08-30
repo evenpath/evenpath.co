@@ -1,20 +1,35 @@
-import { Cpu, Layers } from 'lucide-react';
+import { BrainCircuit, Layers, Target } from 'lucide-react';
 
 const Services = () => {
   const aiServices = [
     {
-      title: 'CUSTOM AI BOTS & CHAT SYSTEMS',
-      description: 'Build intelligent assistants that handle customer inquiries, internal support, and complex user interactions.',
+      title: 'AI STRATEGY CONSULTING',
+      description: 'Design enterprise AI roadmaps, technology assessments, and implementation frameworks tailored to your business objectives.',
     },
     {
-      title: 'PROCESS AUTOMATION',
-      description: 'Use machine learning to streamline operations in finance, HR, supply chain, and business processes.',
+      title: 'INTELLIGENT WORKFLOW AUTOMATION',
+      description: 'Transform complex business processes using AI to eliminate bottlenecks and optimize operational efficiency.',
     },
     {
-      title: 'DATA-DRIVEN INSIGHTS',
-      description: 'Implement AI analytics for real-time decision-making and predictive modeling capabilities.',
+      title: 'PREDICTIVE ANALYTICS & INSIGHTS',
+      description: 'Leverage machine learning for forecasting, risk assessment, and strategic business intelligence.',
     },
   ];
+
+  const productServices = [
+    {
+        title: 'PRODUCT STRATEGY & ROADMAPPING',
+        description: 'Define product vision, prioritize features, and create actionable roadmaps aligned with business goals.',
+    },
+    {
+        title: 'PRODUCT RESEARCH & VALIDATION',
+        description: 'Conduct market research, user interviews, and competitive analysis to validate product-market fit.',
+    },
+    {
+        title: 'AGILE PROJECT MANAGEMENT',
+        description: 'Lead cross-functional teams through development cycles with proven methodologies and stakeholder alignment.',
+    },
+  ]
 
   const uxServices = [
     {
@@ -37,26 +52,48 @@ const Services = () => {
         <div className="mb-24">
           <h2 className="font-headline text-5xl sm:text-6xl font-bold mb-8 text-blue-950 leading-tight tracking-tight max-w-5xl">
             Comprehensive solutions at the intersection of 
-            <span className="bg-gradient-to-r from-blue-600 via-blue-500 to-emerald-500 bg-clip-text text-transparent"> AI and design</span>
+            <span className="bg-gradient-to-r from-blue-600 via-blue-500 to-emerald-500 bg-clip-text text-transparent"> AI, design, and strategy</span>
           </h2>
           <p className="font-body text-xl text-gray-600 max-w-4xl leading-relaxed">
-            Transform your business with our integrated approach to artificial intelligence and user experience
+            Transform your business with our integrated approach to artificial intelligence, user experience, and product excellence
           </p>
         </div>
 
         <div className="mb-32">
           <div className="border-t border-slate-200 pt-12">
             <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between mb-12">
-              <h3 className="font-headline text-3xl font-bold text-blue-950 tracking-tight mb-6 lg:mb-0">AI-Powered Automation Solutions</h3>
-              <Cpu className="text-gray-400" size={36} />
+              <h3 className="font-headline text-3xl font-bold text-blue-950 tracking-tight mb-6 lg:mb-0">AI Strategy & Implementation</h3>
+              <BrainCircuit className="text-gray-400" size={36} />
             </div>
             <div className="max-w-5xl mb-12">
               <p className="font-body text-xl text-gray-600 leading-relaxed">
-                Harness the power of artificial intelligence to automate repetitive tasks, predict outcomes, and optimize workflows across your entire organization
+                Develop and execute comprehensive AI strategies that drive real business outcomes through intelligent automation and data-driven decision making
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
               {aiServices.map((service, index) => (
+                <div key={index} className="space-y-4">
+                  <h4 className="font-headline text-lg font-semibold text-blue-950 tracking-wide">{service.title}</h4>
+                  <p className="font-body text-gray-600 leading-relaxed">{service.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mb-32">
+          <div className="border-t border-slate-200 pt-12">
+            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between mb-12">
+              <h3 className="font-headline text-3xl font-bold text-blue-950 tracking-tight mb-6 lg:mb-0">Product Management & Design</h3>
+              <Target className="text-gray-400" size={36} />
+            </div>
+            <div className="max-w-5xl mb-12">
+              <p className="font-body text-xl text-gray-600 leading-relaxed">
+                End-to-end product strategy and execution that transforms ideas into market-ready solutions through data-driven product management
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+              {productServices.map((service, index) => (
                 <div key={index} className="space-y-4">
                   <h4 className="font-headline text-lg font-semibold text-blue-950 tracking-wide">{service.title}</h4>
                   <p className="font-body text-gray-600 leading-relaxed">{service.description}</p>
