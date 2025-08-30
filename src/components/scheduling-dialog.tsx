@@ -130,12 +130,12 @@ export default function SchedulingDialog() {
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[800px] p-0">
         {step === 'schedule' && (
-            <div className="grid grid-cols-1 md:grid-cols-2">
+            <div className="md:grid md:grid-cols-2">
                 <div className="p-8">
                     <DialogHeader>
                         <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">Schedule a Consultation</DialogTitle>
                         <DialogDescription className="text-gray-600">
-                            Select a date and time that works best for you.
+                            Select a date that works best for you.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="py-8 flex justify-center">
@@ -148,10 +148,10 @@ export default function SchedulingDialog() {
                         />
                     </div>
                 </div>
-                <div className="p-8 bg-gray-50 border-l border-gray-200 flex flex-col">
+                <div className="p-8 bg-gray-50 md:border-l border-gray-200 flex flex-col">
                     <h3 className="font-semibold text-lg mb-4 text-gray-800">Available Times</h3>
                     {selectedDate ? (
-                        <div className="flex-1 grid grid-cols-2 gap-3 overflow-y-auto pr-2">
+                        <div className="flex-1 grid grid-cols-2 gap-3 overflow-y-auto pr-2 max-h-[200px] md:max-h-full">
                         {timeSlots.map((time) => (
                             <Button
                             key={time}
